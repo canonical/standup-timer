@@ -19,8 +19,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install flutter
-        run: sudo snap install --classic flutter
+      - name: Install just
+        run: sudo snap install --classic just
+      - name: Set up environment
+        run: just --yes setup
       - name: Install dependencies
         run: flutter pub get --enforce-lockfile
       - name: Analyze dependencies
