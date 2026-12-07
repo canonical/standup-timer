@@ -5,8 +5,15 @@ repos:
       - id: zizmor
   - repo: local
     hooks:
-      - id: flutter-analyze
-        name: flutter analyze
+      - id: flutter-lock
+        name: check lockfile
+        entry: flutter pub get --enforce-lockfile
         language: system
+        files: ^pubspec.(yaml|lock)$
+        pass_filenames: false
+      - id: flutter-analyze
+        name: analyze source code
         entry: flutter analyze
-        files: \.dart$
+        language: system
+        types: [dart]
+        pass_filenames: false
