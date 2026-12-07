@@ -28,3 +28,7 @@ setup:
     sudo apt-get update
     sudo apt-get install -y libgtk-3-dev
     sudo snap install --classic flutter
+
+[doc('Run unit tests.')]
+test:
+    flutter test --coverage

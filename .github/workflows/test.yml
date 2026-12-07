@@ -30,7 +30,7 @@ jobs:
       - name: Analyze
         run: flutter analyze
       - name: Test
-        run: flutter test --coverage
+        run: just test
       - name: Upload coverage
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
