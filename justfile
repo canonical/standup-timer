@@ -13,14 +13,14 @@ pre-commit := if which('prek') { which('prek') } else { which('pre-commit') }
 
 [doc('Install pre-commit hooks.')]
 install-hooks:
-    {{ pre-commit }} install --overwrite
+    @{{ pre-commit }} install --overwrite
 
 alias prek := pre-commit
 
 [doc('Run pre-commit hooks.')]
 [positional-arguments]
 pre-commit *args:
-    {{ pre-commit }} run "$@"
+    @{{ pre-commit }} run "$@"
 
 [confirm('Install dependencies?')]
 [doc('Install project dependencies.')]
@@ -31,4 +31,4 @@ setup:
 
 [doc('Run unit tests.')]
 test:
-    flutter test --coverage
+    @flutter test --coverage
