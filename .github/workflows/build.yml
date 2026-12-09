@@ -22,12 +22,15 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install just
-        run: sudo snap install --classic just
-      - name: Set up environment
-        run: just --yes setup
+      - name: Launch Workshop
+        uses: canonical/launch-workshop@b9e184e38f49808ced78e25de19483fe02484c46 # v1.0.1
+        with:
+          cache: |
+            flutter:cache
+      # TODO: Replace with `just build` after just sdk is updated.
+      # See: https://github.com/lucabello/just-workshop-sdk/issues/1
       - name: Build
-        run: just build linux --release
+        run: workshop exec -- flutter build linux --release
       - name: Upload artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
