@@ -8,9 +8,40 @@ on:
   workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # read action metadata
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install prek
+        uses: j178/prek-action@7b101f8338a08d2bd6fdb3625e4e7692428763a3 # v3.1.1
+        with:
+          install-only: true
+      - name: Install just
+        run: sudo snap install --classic just
+      - name: Set up environment
+        run: just --yes setup
+      - name: Run checks
+        run: |
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            just prek --all-files
+          else
+            just prek --from-ref "$PRE_COMMIT_FROM_REF" --to-ref "$PRE_COMMIT_TO_REF"
+          fi
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PRE_COMMIT_FROM_REF: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD^' }}
+          PRE_COMMIT_TO_REF: ${{ github.event.pull_request.head.sha || 'HEAD' }}
   test:
     name: Test
     runs-on: ubuntu-latest
@@ -19,16 +50,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install flutter
-        run: sudo snap install --classic flutter
-      - name: Install dependencies
-        run: flutter pub get --enforce-lockfile
-      - name: Analyze dependencies
-        run: flutter pub outdated
-      - name: Analyze
-        run: flutter analyze
+      - name: Install just
+        run: sudo snap install --classic just
+      - name: Set up environment
+        run: just --yes setup
       - name: Test
-        run: flutter test --coverage
+        run: just test
       - name: Upload coverage
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:

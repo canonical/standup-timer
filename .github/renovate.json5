@@ -1,0 +1,32 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended", ":semanticCommits"],
+  "pre-commit": { enabled: true },
+  lockFileMaintenance: { enabled: true, automerge: true },
+  labels: ["dependencies"],
+  vulnerabilityAlerts: { labels: ["security"] },
+  minimumReleaseAge: "1 week",
+  minimumReleaseAgeBehaviour: "timestamp-optional",
+  packageRules: [
+    {
+      description: "Automerge pre-commit hooks",
+      matchManagers: ["pre-commit"],
+      automerge: true,
+    },
+    {
+      description: "Automerge Dart/Flutter development dependencies",
+      matchManagers: ["pub"],
+      matchDepTypes: ["dev_dependencies"],
+      automerge: true,
+    },
+    {
+      description: "Keep zizmor packages in sync",
+      matchPackageNames: [
+        "ghcr.io/zizmorcore/zizmor",
+        "zizmorcore/zizmor-pre-commit",
+      ],
+      groupName: "zizmor",
+      groupSlug: "zizmor",
+    },
+  ],
+}

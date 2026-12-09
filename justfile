@@ -1,0 +1,34 @@
+set unstable
+set lists
+
+[doc('Describe usage and list the available recipes.')]
+help:
+    @echo '{{ BOLD }}Canonical Stand-Up Timer Project{{ NORMAL }}'
+    @echo
+    @just --list --unsorted
+    @echo
+    @echo 'To see specific usage of a recipe, run {{ CYAN }}just --usage <recipe>{{ NORMAL }}.'
+
+pre-commit := if which('prek') { which('prek') } else { which('pre-commit') }
+
+[doc('Install pre-commit hooks.')]
+install-hooks:
+    {{ pre-commit }} install --overwrite
+
+alias prek := pre-commit
+
+[doc('Run pre-commit hooks.')]
+[positional-arguments]
+pre-commit *args:
+    {{ pre-commit }} run "$@"
+
+[confirm('Install dependencies?')]
+[doc('Install project dependencies.')]
+setup:
+    sudo apt-get update
+    sudo apt-get install -y libgtk-3-dev
+    sudo snap install --classic flutter
+
+[doc('Run unit tests.')]
+test:
+    flutter test --coverage
