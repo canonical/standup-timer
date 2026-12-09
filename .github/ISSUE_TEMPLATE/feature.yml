@@ -1,0 +1,37 @@
+name: Feature request
+description: Submit a feature request
+type: feature
+body:
+  - type: checkboxes
+    id: check-existing-issues
+    attributes:
+      label: Check existing issues
+      options:
+        - label: I've verified that this request isn't described by any existing issues.
+          required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Request
+      placeholder: >
+        A clear and concise description of the feature you'd like to see implemented.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Motivation
+      description: The problem it solves
+      placeholder: >
+        A clear and concise explanation of the impact your request would have.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: Implementation
+      description: How you envision this feature being implemented
+      placeholder: >
+        A clear and concise description of how this feature could be implemented.
+    validations:
+      required: false
