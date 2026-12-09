@@ -12,14 +12,14 @@ void main() {
       });
 
       test('parses complex multiline email list with irregular whitespace', () {
-        const input = '''Adam Malinowski <adam.malinowski@canonical.com>, Szu 
-  Liang 
+        const input = '''Adam Malinowski <adam.malinowski@canonical.com>, Szu
+  Liang
     Ho
-       
-          <dio.he@canonical.com>, Douglas Chiang <douglas.chiang@canonical.com>, Fernando Bravo Hernández <fernando.bravo.hernandez@canonical.com>, Gennadii 
-  Tuzov 
-          <gennadii.tuzov@canonical.com>, George Boukeas <george.boukeas@canonical.com>, Kevin Yeh <kevin.yeh@canonical.com>, Massimiliano Girardi 
-          <massimiliano.girardi@canonical.com>, Mengmeng Tang <meng.tang@canonical.com>, Nadzeya Hutsko <nadzeya.hutsko@canonical.com>, Nancy Chen 
+
+          <dio.he@canonical.com>, Douglas Chiang <douglas.chiang@canonical.com>, Fernando Bravo Hernández <fernando.bravo.hernandez@canonical.com>, Gennadii
+  Tuzov
+          <gennadii.tuzov@canonical.com>, George Boukeas <george.boukeas@canonical.com>, Kevin Yeh <kevin.yeh@canonical.com>, Massimiliano Girardi
+          <massimiliano.girardi@canonical.com>, Mengmeng Tang <meng.tang@canonical.com>, Nadzeya Hutsko <nadzeya.hutsko@canonical.com>, Nancy Chen
           <nancy.chen@canonical.com>, Omar Abou Selo <omar.selo@canonical.com>, Paolo Gentili <paolo.gentili@canonical.com>, Pierre Equoy <pierre.equoy@canonical.com>''';
 
         final result = ParticipantService.parseParticipantList(input);
@@ -44,8 +44,8 @@ void main() {
       });
 
       test('handles names with extra whitespace and newlines', () {
-        const input = '''John  
-  Smith   <john@example.com>, 
+        const input = '''John
+  Smith   <john@example.com>,
   Jane
     Doe
       <jane@example.com>''';

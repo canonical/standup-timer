@@ -152,7 +152,7 @@ void main() {
     });
 
     testWidgets('''
-      show Pause, Start Timer, then Pause again 
+      show Pause, Start Timer, then Pause again
       when widget rebuild with few different isRunning value
       and different hasElapsedTime value
       ''', (tester) async {
@@ -181,7 +181,7 @@ void main() {
     });
 
     testWidgets('''
-      shows Pause when timer is running and 
+      shows Pause when timer is running and
       no change if widget rebuild with the same isRunning value
       and different hasElapsedTime value
       ''', (tester) async {
