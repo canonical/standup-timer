@@ -10,7 +10,11 @@ class Comic {
   final String alt;
   final int num;
 
-  Comic({required this.title, required this.img, required this.alt, required this.num});
+  Comic(
+      {required this.title,
+      required this.img,
+      required this.alt,
+      required this.num});
 
   factory Comic.fromJson(Map<String, dynamic> json) {
     return Comic(
@@ -24,7 +28,9 @@ class Comic {
 
 Future<Comic> fetchComic() async {
   final weekday = DateTime.now().weekday; // Monday=1, Tuesday=2, etc.
-  if (weekday == DateTime.monday || weekday == DateTime.wednesday || weekday == DateTime.friday) {
+  if (weekday == DateTime.monday ||
+      weekday == DateTime.wednesday ||
+      weekday == DateTime.friday) {
     // Fetch the latest XKCD comic on Monday, Wednesday, or Friday.
     final response = await http.get(Uri.parse("https://xkcd.com/info.0.json"));
     if (response.statusCode == 200) {
@@ -35,13 +41,15 @@ Future<Comic> fetchComic() async {
   } else {
     // Otherwise, fetch a random safe-for-work XKCD comic.
     // First, get the latest comic to know the maximum comic number.
-    final latestResponse = await http.get(Uri.parse("https://xkcd.com/info.0.json"));
+    final latestResponse =
+        await http.get(Uri.parse("https://xkcd.com/info.0.json"));
     if (latestResponse.statusCode == 200) {
       final latestJson = json.decode(latestResponse.body);
       final maxNum = latestJson['num'];
       // Generate a random comic number between 1 and maxNum.
       final randomComicNum = Random().nextInt(maxNum) + 1;
-      final randomResponse = await http.get(Uri.parse("https://xkcd.com/$randomComicNum/info.0.json"));
+      final randomResponse = await http
+          .get(Uri.parse("https://xkcd.com/$randomComicNum/info.0.json"));
       if (randomResponse.statusCode == 200) {
         return Comic.fromJson(json.decode(randomResponse.body));
       } else {
@@ -115,10 +123,13 @@ class _ComicScreenState extends State<ComicScreen> {
                           fit: BoxFit.contain,
                           loadingBuilder: (context, child, progress) {
                             if (progress == null) return child;
-                            return const Center(child: CircularProgressIndicator());
+                            return const Center(
+                                child: CircularProgressIndicator());
                           },
                           errorBuilder: (context, error, stackTrace) {
-                            return const Center(child: Text('Failed to load image', style: TextStyle(color: Colors.white)));
+                            return const Center(
+                                child: Text('Failed to load image',
+                                    style: TextStyle(color: Colors.white)));
                           },
                         ),
                       ),
@@ -163,7 +174,7 @@ class _ComicScreenState extends State<ComicScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return FutureBuilder<Comic>(
       future: _comicFuture,
       builder: (context, snapshot) {
@@ -183,15 +194,17 @@ class _ComicScreenState extends State<ComicScreen> {
                       Padding(
                         padding: const EdgeInsets.all(16),
                         child: Text(
-                          comic.title, 
-                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                          comic.title,
+                          style: const TextStyle(
+                              fontSize: 20, fontWeight: FontWeight.bold),
                           textAlign: TextAlign.center,
                         ),
                       ),
                       Expanded(
                         child: Container(
                           width: constraints.maxWidth,
-                          height: constraints.maxHeight - (widget.onNext != null ? 180 : 120),
+                          height: constraints.maxHeight -
+                              (widget.onNext != null ? 180 : 120),
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: GestureDetector(
                             onTap: () => _showImageModal(context, comic),
@@ -201,13 +214,16 @@ class _ComicScreenState extends State<ComicScreen> {
                                 comic.img,
                                 fit: BoxFit.contain,
                                 width: constraints.maxWidth - 32,
-                                height: constraints.maxHeight - (widget.onNext != null ? 180 : 120),
+                                height: constraints.maxHeight -
+                                    (widget.onNext != null ? 180 : 120),
                                 loadingBuilder: (context, child, progress) {
                                   if (progress == null) return child;
-                                  return const Center(child: CircularProgressIndicator());
+                                  return const Center(
+                                      child: CircularProgressIndicator());
                                 },
                                 errorBuilder: (context, error, stackTrace) {
-                                  return const Center(child: Text('Failed to load image'));
+                                  return const Center(
+                                      child: Text('Failed to load image'));
                                 },
                               ),
                             ),
@@ -219,7 +235,8 @@ class _ComicScreenState extends State<ComicScreen> {
                         padding: const EdgeInsets.all(16),
                         child: Text(
                           comic.alt,
-                          style: const TextStyle(fontSize: 14, fontStyle: FontStyle.italic),
+                          style: const TextStyle(
+                              fontSize: 14, fontStyle: FontStyle.italic),
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -230,7 +247,8 @@ class _ComicScreenState extends State<ComicScreen> {
                             alignment: Alignment.centerRight,
                             child: OutlinedButton.icon(
                               onPressed: widget.onNext,
-                              icon: const Icon(Icons.dashboard_outlined, size: 16),
+                              icon: const Icon(Icons.dashboard_outlined,
+                                  size: 16),
                               label: const Text('View CI Dashboard'),
                             ),
                           ),
@@ -254,7 +272,8 @@ class _ComicScreenState extends State<ComicScreen> {
                           ),
                           tooltip: 'Copy comic URL',
                           style: IconButton.styleFrom(
-                            backgroundColor: theme.colorScheme.surface.withValues(alpha: 0.8),
+                            backgroundColor: theme.colorScheme.surface
+                                .withValues(alpha: 0.8),
                             padding: const EdgeInsets.all(8),
                           ),
                           onPressed: () {
@@ -278,7 +297,8 @@ class _ComicScreenState extends State<ComicScreen> {
                           ),
                           tooltip: 'Refresh comic',
                           style: IconButton.styleFrom(
-                            backgroundColor: theme.colorScheme.surface.withValues(alpha: 0.8),
+                            backgroundColor: theme.colorScheme.surface
+                                .withValues(alpha: 0.8),
                             padding: const EdgeInsets.all(8),
                           ),
                           onPressed: _refreshComic,

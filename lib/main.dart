@@ -46,7 +46,8 @@ class TimerPage extends ConsumerStatefulWidget {
   ConsumerState<TimerPage> createState() => _TimerPageState();
 }
 
-class _TimerPageState extends ConsumerState<TimerPage> with WidgetsBindingObserver {
+class _TimerPageState extends ConsumerState<TimerPage>
+    with WidgetsBindingObserver {
   final TextEditingController _nameController = TextEditingController();
   final GlobalKey _timerSectionKey = GlobalKey();
 
@@ -73,24 +74,28 @@ class _TimerPageState extends ConsumerState<TimerPage> with WidgetsBindingObserv
 
   void _addPerson() {
     if (_nameController.text.trim().isNotEmpty) {
-      ref.read(participantsProvider.notifier).addPerson(_nameController.text.trim());
+      ref
+          .read(participantsProvider.notifier)
+          .addPerson(_nameController.text.trim());
       _nameController.clear();
     }
   }
 
   Future<void> _pasteParticipantList() async {
     try {
-      final addedCount = await ref.read(participantsProvider.notifier).pasteParticipantList();
+      final addedCount =
+          await ref.read(participantsProvider.notifier).pasteParticipantList();
       if (mounted) {
         String message;
         if (addedCount > 0) {
-          message = 'Added $addedCount new ${addedCount == 1 ? 'participant' : 'participants'}';
+          message =
+              'Added $addedCount new ${addedCount == 1 ? 'participant' : 'participants'}';
           // Reset timer when new participants are added
           ref.read(timerProvider.notifier).resetTimer();
         } else {
           message = 'No new participants added (duplicates were skipped)';
         }
-        
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(message),
@@ -137,7 +142,8 @@ class _TimerPageState extends ConsumerState<TimerPage> with WidgetsBindingObserv
 
   void _nextPerson() {
     final participantsState = ref.read(participantsProvider);
-    if (participantsState.currentPersonIndex < participantsState.people.length - 1) {
+    if (participantsState.currentPersonIndex <
+        participantsState.people.length - 1) {
       ref.read(participantsProvider.notifier).nextPerson();
       ref.read(timerProvider.notifier).restartTimer();
     }
@@ -146,7 +152,7 @@ class _TimerPageState extends ConsumerState<TimerPage> with WidgetsBindingObserv
   void _toggleTimer() {
     final participantsState = ref.read(participantsProvider);
     if (participantsState.people.isEmpty) return;
-    
+
     ref.read(timerProvider.notifier).toggleTimer();
   }
 
@@ -164,7 +170,7 @@ class _TimerPageState extends ConsumerState<TimerPage> with WidgetsBindingObserv
           hasElapsedTime: s.currentTime != s.duration,
         )));
     final participantsState = ref.watch(participantsProvider);
-    
+
     return Focus(
       autofocus: true,
       onKeyEvent: (node, event) {
@@ -188,7 +194,8 @@ class _TimerPageState extends ConsumerState<TimerPage> with WidgetsBindingObserv
             return KeyEventResult.handled;
           } else if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
             final participantsState = ref.read(participantsProvider);
-            if (participantsState.currentPersonIndex < participantsState.people.length - 1) {
+            if (participantsState.currentPersonIndex <
+                participantsState.people.length - 1) {
               _nextPerson();
             }
             return KeyEventResult.handled;
@@ -206,7 +213,8 @@ class _TimerPageState extends ConsumerState<TimerPage> with WidgetsBindingObserv
             final isNarrow = constraints.maxWidth < 800;
             final hasEnoughHeight = constraints.maxHeight > 550;
             // In narrow mode, only show people section if window is tall enough
-            final showPeople = isNarrow ? constraints.maxHeight > 930 : hasEnoughHeight;
+            final showPeople =
+                isNarrow ? constraints.maxHeight > 930 : hasEnoughHeight;
 
             return Padding(
               padding: EdgeInsets.all(isNarrow ? 12.0 : 24.0),
@@ -222,33 +230,49 @@ class _TimerPageState extends ConsumerState<TimerPage> with WidgetsBindingObserv
                               controller: timerState.controller,
                               duration: timerState.duration,
                               isRunning: timerState.isRunning,
-                              currentPersonIndex: participantsState.currentPersonIndex,
+                              currentPersonIndex:
+                                  participantsState.currentPersonIndex,
                               people: participantsState.people,
                               hasElapsedTime: timerState.hasElapsedTime,
                               showTeamMembersHeader: isNarrow && !showPeople,
-                            onToggleTimer: _toggleTimer,
-                            onResetTimer: _resetTimer,
-                            onPreviousPerson: _previousPerson,
-                            onNextPerson: _nextPerson,
-                            onPersonSelected: (index) {
-                              ref.read(participantsProvider.notifier).setCurrentPersonIndex(index);
-                              ref.read(timerProvider.notifier).restartTimer();
-                            },
-                            onTimerComplete: () {
-                              WidgetsBinding.instance.addPostFrameCallback((_) {
-                                if (mounted) {
-                                  final currentParticipants = ref.read(participantsProvider);
-                                  if (currentParticipants.currentPersonIndex < currentParticipants.people.length - 1) {
-                                    ref.read(participantsProvider.notifier).nextPerson();
-                                    ref.read(timerProvider.notifier).restartTimer();
-                                  } else {
-                                    // Last person finished - move to end state to show comic
-                                    ref.read(participantsProvider.notifier).setCurrentPersonIndex(currentParticipants.people.length);
-                                    ref.read(timerProvider.notifier).setRunning(false);
+                              onToggleTimer: _toggleTimer,
+                              onResetTimer: _resetTimer,
+                              onPreviousPerson: _previousPerson,
+                              onNextPerson: _nextPerson,
+                              onPersonSelected: (index) {
+                                ref
+                                    .read(participantsProvider.notifier)
+                                    .setCurrentPersonIndex(index);
+                                ref.read(timerProvider.notifier).restartTimer();
+                              },
+                              onTimerComplete: () {
+                                WidgetsBinding.instance
+                                    .addPostFrameCallback((_) {
+                                  if (mounted) {
+                                    final currentParticipants =
+                                        ref.read(participantsProvider);
+                                    if (currentParticipants.currentPersonIndex <
+                                        currentParticipants.people.length - 1) {
+                                      ref
+                                          .read(participantsProvider.notifier)
+                                          .nextPerson();
+                                      ref
+                                          .read(timerProvider.notifier)
+                                          .restartTimer();
+                                    } else {
+                                      // Last person finished - move to end state to show comic
+                                      ref
+                                          .read(participantsProvider.notifier)
+                                          .setCurrentPersonIndex(
+                                              currentParticipants
+                                                  .people.length);
+                                      ref
+                                          .read(timerProvider.notifier)
+                                          .setRunning(false);
+                                    }
                                   }
-                                }
-                              });
-                            },
+                                });
+                              },
                             ),
                           ),
                         ),
@@ -261,35 +285,53 @@ class _TimerPageState extends ConsumerState<TimerPage> with WidgetsBindingObserv
                                 Expanded(
                                   child: PeopleSection(
                                     people: participantsState.people,
-                                    currentPersonIndex: participantsState.currentPersonIndex,
-                                    showAddPerson: participantsState.showAddPerson,
-                                    hasValidClipboardContent:
-                                        participantsState.hasValidClipboardContent,
+                                    currentPersonIndex:
+                                        participantsState.currentPersonIndex,
+                                    showAddPerson:
+                                        participantsState.showAddPerson,
+                                    hasValidClipboardContent: participantsState
+                                        .hasValidClipboardContent,
                                     nameController: _nameController,
                                     onAddPerson: _addPerson,
                                     onRemovePerson: _removePerson,
                                     onToggleAddPerson: () {
-                                      ref.read(participantsProvider.notifier).setShowAddPerson(true);
+                                      ref
+                                          .read(participantsProvider.notifier)
+                                          .setShowAddPerson(true);
                                     },
                                     onCancelAddPerson: () {
-                                      ref.read(participantsProvider.notifier).setShowAddPerson(false);
+                                      ref
+                                          .read(participantsProvider.notifier)
+                                          .setShowAddPerson(false);
                                       _nameController.clear();
                                     },
-                                    onPasteParticipantList: _pasteParticipantList,
-                                    onClearAllParticipants: _clearAllParticipants,
+                                    onPasteParticipantList:
+                                        _pasteParticipantList,
+                                    onClearAllParticipants:
+                                        _clearAllParticipants,
                                     onShuffleParticipants: _shuffleParticipants,
                                     onPersonSelected: (index) {
-                                      final currentIndex = ref.read(participantsProvider).currentPersonIndex;
+                                      final currentIndex = ref
+                                          .read(participantsProvider)
+                                          .currentPersonIndex;
                                       if (index != currentIndex) {
-                                        ref.read(participantsProvider.notifier).setCurrentPersonIndex(index);
-                                        ref.read(timerProvider.notifier).restartTimer();
+                                        ref
+                                            .read(participantsProvider.notifier)
+                                            .setCurrentPersonIndex(index);
+                                        ref
+                                            .read(timerProvider.notifier)
+                                            .restartTimer();
                                       }
                                     },
                                     onMovePersonUp: (index) {
-                                      ref.read(participantsProvider.notifier).movePersonUp(index);
+                                      ref
+                                          .read(participantsProvider.notifier)
+                                          .movePersonUp(index);
                                     },
                                     onMovePersonDown: (index) {
-                                      ref.read(participantsProvider.notifier).movePersonDown(index);
+                                      ref
+                                          .read(participantsProvider.notifier)
+                                          .movePersonDown(index);
                                     },
                                   ),
                                 ),
@@ -313,38 +355,54 @@ class _TimerPageState extends ConsumerState<TimerPage> with WidgetsBindingObserv
                                 Expanded(
                                   child: PeopleSection(
                                     people: participantsState.people,
-                                    currentPersonIndex: participantsState.currentPersonIndex,
-                                    showAddPerson: participantsState.showAddPerson,
-                                    hasValidClipboardContent:
-                                        participantsState.hasValidClipboardContent,
+                                    currentPersonIndex:
+                                        participantsState.currentPersonIndex,
+                                    showAddPerson:
+                                        participantsState.showAddPerson,
+                                    hasValidClipboardContent: participantsState
+                                        .hasValidClipboardContent,
                                     nameController: _nameController,
                                     onAddPerson: _addPerson,
                                     onRemovePerson: _removePerson,
                                     onToggleAddPerson: () {
-                                      ref.read(participantsProvider.notifier).setShowAddPerson(true);
+                                      ref
+                                          .read(participantsProvider.notifier)
+                                          .setShowAddPerson(true);
                                     },
                                     onCancelAddPerson: () {
-                                      ref.read(participantsProvider.notifier).setShowAddPerson(false);
+                                      ref
+                                          .read(participantsProvider.notifier)
+                                          .setShowAddPerson(false);
                                       _nameController.clear();
                                     },
-                                    onPasteParticipantList: _pasteParticipantList,
-                                    onClearAllParticipants: _clearAllParticipants,
+                                    onPasteParticipantList:
+                                        _pasteParticipantList,
+                                    onClearAllParticipants:
+                                        _clearAllParticipants,
                                     onShuffleParticipants: _shuffleParticipants,
                                     onPersonSelected: (index) {
                                       developer.log(
                                           'onPersonSelected called with index $index',
                                           name: 'Main');
-                                      ref.read(participantsProvider.notifier).setCurrentPersonIndex(index);
-                                      ref.read(timerProvider.notifier).restartTimer();
+                                      ref
+                                          .read(participantsProvider.notifier)
+                                          .setCurrentPersonIndex(index);
+                                      ref
+                                          .read(timerProvider.notifier)
+                                          .restartTimer();
                                       developer.log(
                                           'Person selection completed',
                                           name: 'Main');
                                     },
                                     onMovePersonUp: (index) {
-                                      ref.read(participantsProvider.notifier).movePersonUp(index);
+                                      ref
+                                          .read(participantsProvider.notifier)
+                                          .movePersonUp(index);
                                     },
                                     onMovePersonDown: (index) {
-                                      ref.read(participantsProvider.notifier).movePersonDown(index);
+                                      ref
+                                          .read(participantsProvider.notifier)
+                                          .movePersonDown(index);
                                     },
                                   ),
                                 ),
@@ -357,7 +415,8 @@ class _TimerPageState extends ConsumerState<TimerPage> with WidgetsBindingObserv
                         ] else ...[
                           SizedBox(
                             width: 320,
-                            child: SessionInfo(people: participantsState.people),
+                            child:
+                                SessionInfo(people: participantsState.people),
                           ),
                           const SizedBox(width: 24),
                         ],
@@ -368,7 +427,8 @@ class _TimerPageState extends ConsumerState<TimerPage> with WidgetsBindingObserv
                             controller: timerState.controller,
                             duration: timerState.duration,
                             isRunning: timerState.isRunning,
-                            currentPersonIndex: participantsState.currentPersonIndex,
+                            currentPersonIndex:
+                                participantsState.currentPersonIndex,
                             people: participantsState.people,
                             hasElapsedTime: timerState.hasElapsedTime,
                             showTeamMembersHeader: !showPeople,
@@ -377,18 +437,29 @@ class _TimerPageState extends ConsumerState<TimerPage> with WidgetsBindingObserv
                             onPreviousPerson: _previousPerson,
                             onNextPerson: _nextPerson,
                             onPersonSelected: (index) {
-                              ref.read(participantsProvider.notifier).setCurrentPersonIndex(index);
+                              ref
+                                  .read(participantsProvider.notifier)
+                                  .setCurrentPersonIndex(index);
                               ref.read(timerProvider.notifier).restartTimer();
                             },
                             onTimerComplete: () {
-                              final currentParticipants = ref.read(participantsProvider);
-                              if (currentParticipants.currentPersonIndex < currentParticipants.people.length - 1) {
-                                ref.read(participantsProvider.notifier).nextPerson();
+                              final currentParticipants =
+                                  ref.read(participantsProvider);
+                              if (currentParticipants.currentPersonIndex <
+                                  currentParticipants.people.length - 1) {
+                                ref
+                                    .read(participantsProvider.notifier)
+                                    .nextPerson();
                                 ref.read(timerProvider.notifier).restartTimer();
                               } else {
                                 // Last person finished - move to end state to show comic
-                                ref.read(participantsProvider.notifier).setCurrentPersonIndex(currentParticipants.people.length);
-                                ref.read(timerProvider.notifier).setRunning(false);
+                                ref
+                                    .read(participantsProvider.notifier)
+                                    .setCurrentPersonIndex(
+                                        currentParticipants.people.length);
+                                ref
+                                    .read(timerProvider.notifier)
+                                    .setRunning(false);
                               }
                             },
                           ),

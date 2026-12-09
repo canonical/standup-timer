@@ -63,7 +63,8 @@ class _Header extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
       child: Row(
         children: [
-          Icon(Icons.check_circle_outline, size: 18, color: theme.colorScheme.primary),
+          Icon(Icons.check_circle_outline,
+              size: 18, color: theme.colorScheme.primary),
           const SizedBox(width: 8),
           Text('CI Status', style: theme.textTheme.titleSmall),
           const Spacer(),
@@ -168,7 +169,8 @@ class _EmptyState extends StatelessWidget {
           children: [
             Icon(icon, size: 40, color: theme.colorScheme.onSurfaceVariant),
             const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center, style: theme.textTheme.bodyMedium),
+            Text(message,
+                textAlign: TextAlign.center, style: theme.textTheme.bodyMedium),
             if (hint != null) ...[
               const SizedBox(height: 16),
               Container(
@@ -229,7 +231,8 @@ class _RunRow extends StatelessWidget {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text('An error occurred while opening the run URL.'),
+                        content: Text(
+                            'An error occurred while opening the run URL.'),
                       ),
                     );
                   }
@@ -315,7 +318,8 @@ class _RunRow extends StatelessWidget {
 
               if (canOpen) ...[
                 const SizedBox(width: 4),
-                Icon(Icons.open_in_new, size: 14, color: theme.colorScheme.onSurfaceVariant),
+                Icon(Icons.open_in_new,
+                    size: 14, color: theme.colorScheme.onSurfaceVariant),
               ],
             ],
           ),
@@ -324,18 +328,27 @@ class _RunRow extends StatelessWidget {
     );
   }
 
-  static (Color, IconData, String) _statusStyle(String status, ThemeData theme) {
+  static (Color, IconData, String) _statusStyle(
+      String status, ThemeData theme) {
     return switch (status) {
-      'success'         => (const Color(0xFF2DA44E), Icons.check_circle_outline, 'success'),
-      'failure'         => (const Color(0xFFCF222E), Icons.cancel_outlined, 'failure'),
-      'in_progress'     => (const Color(0xFF0969DA), Icons.sync, 'running'),
-      'queued'          => (const Color(0xFFBF8700), Icons.schedule, 'queued'),
-      'cancelled'       => (const Color(0xFF6E7781), Icons.block, 'cancelled'),
-      'skipped'         => (const Color(0xFF6E7781), Icons.skip_next, 'skipped'),
-      'timed_out'       => (const Color(0xFFBC4C00), Icons.timer_off, 'timed out'),
-      'action_required' => (const Color(0xFFBF8700), Icons.warning_amber, 'needs action'),
-      'error'           => (const Color(0xFFCF222E), Icons.error_outline, 'error'),
-      _                 => (theme.colorScheme.onSurfaceVariant, Icons.help_outline, status),
+      'success' => (
+          const Color(0xFF2DA44E),
+          Icons.check_circle_outline,
+          'success'
+        ),
+      'failure' => (const Color(0xFFCF222E), Icons.cancel_outlined, 'failure'),
+      'in_progress' => (const Color(0xFF0969DA), Icons.sync, 'running'),
+      'queued' => (const Color(0xFFBF8700), Icons.schedule, 'queued'),
+      'cancelled' => (const Color(0xFF6E7781), Icons.block, 'cancelled'),
+      'skipped' => (const Color(0xFF6E7781), Icons.skip_next, 'skipped'),
+      'timed_out' => (const Color(0xFFBC4C00), Icons.timer_off, 'timed out'),
+      'action_required' => (
+          const Color(0xFFBF8700),
+          Icons.warning_amber,
+          'needs action'
+        ),
+      'error' => (const Color(0xFFCF222E), Icons.error_outline, 'error'),
+      _ => (theme.colorScheme.onSurfaceVariant, Icons.help_outline, status),
     };
   }
 }

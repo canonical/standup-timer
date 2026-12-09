@@ -25,7 +25,8 @@ void main() {
         expect(find.text('Person 3 of 3'), findsOneWidget);
       });
 
-      testWidgets('shows placeholder when people list is empty', (tester) async {
+      testWidgets('shows placeholder when people list is empty',
+          (tester) async {
         await tester.pumpWidget(_wrap(const CurrentSpeaker(
           currentPersonIndex: 0,
           people: [],
@@ -36,7 +37,8 @@ void main() {
     });
 
     group('dashboard mode', () {
-      testWidgets('shows "Daily Standup" instead of person name', (tester) async {
+      testWidgets('shows "Daily Standup" instead of person name',
+          (tester) async {
         await tester.pumpWidget(_wrap(const CurrentSpeaker(
           currentPersonIndex: 0,
           people: ['Alice', 'Bob', 'Carol'],
@@ -56,7 +58,8 @@ void main() {
         expect(find.text('Person 1 of 3'), findsNothing);
       });
 
-      testWidgets('shows singular participant count for one person', (tester) async {
+      testWidgets('shows singular participant count for one person',
+          (tester) async {
         await tester.pumpWidget(_wrap(const CurrentSpeaker(
           currentPersonIndex: 0,
           people: ['Alice'],
@@ -66,7 +69,8 @@ void main() {
         expect(find.text('1 participants'), findsNothing);
       });
 
-      testWidgets('shows placeholder when people list is empty', (tester) async {
+      testWidgets('shows placeholder when people list is empty',
+          (tester) async {
         await tester.pumpWidget(_wrap(const CurrentSpeaker(
           currentPersonIndex: 0,
           people: [],

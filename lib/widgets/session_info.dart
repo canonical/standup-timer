@@ -62,11 +62,17 @@ class _SessionInfoState extends ConsumerState<SessionInfo> {
             ],
           ),
           const SizedBox(height: 12),
-          _buildInfoRow('Total members:', '${widget.people.length}', textSecondary, textPrimary),
+          _buildInfoRow('Total members:', '${widget.people.length}',
+              textSecondary, textPrimary),
           const SizedBox(height: 8),
-          _buildInfoRow('Expected duration:', '${widget.people.length * durationMinutes} min', textSecondary, textPrimary),
+          _buildInfoRow(
+              'Expected duration:',
+              '${widget.people.length * durationMinutes} min',
+              textSecondary,
+              textPrimary),
           const SizedBox(height: 8),
-          _buildInfoRow('Time per person:', '${duration}s', textSecondary, textPrimary),
+          _buildInfoRow(
+              'Time per person:', '${duration}s', textSecondary, textPrimary),
           if (_isExpanded) ...[
             const SizedBox(height: 16),
             Divider(color: borderColor),
@@ -86,16 +92,18 @@ class _SessionInfoState extends ConsumerState<SessionInfo> {
               children: _durationOptions.map((seconds) {
                 final isSelected = seconds == duration;
                 return GestureDetector(
-                  onTap: () => ref.read(timerProvider.notifier).setDuration(seconds),
+                  onTap: () =>
+                      ref.read(timerProvider.notifier).setDuration(seconds),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     decoration: BoxDecoration(
-                      color: isSelected 
+                      color: isSelected
                           ? theme.colorScheme.primaryContainer
                           : theme.colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: isSelected 
+                        color: isSelected
                             ? theme.colorScheme.primary
                             : Colors.transparent,
                       ),
@@ -103,7 +111,7 @@ class _SessionInfoState extends ConsumerState<SessionInfo> {
                     child: Text(
                       '${seconds}s',
                       style: TextStyle(
-                        color: isSelected 
+                        color: isSelected
                             ? theme.colorScheme.onPrimaryContainer
                             : textPrimary,
                         fontSize: 12,

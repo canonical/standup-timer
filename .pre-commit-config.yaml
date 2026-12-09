@@ -17,3 +17,9 @@ repos:
         language: system
         types: [dart]
         pass_filenames: false
+      - id: dart-format
+        name: dart format
+        entry: dart format
+        args: [--set-exit-if-changed]
+        language: system
+        types: [dart]

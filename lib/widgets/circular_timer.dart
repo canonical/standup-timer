@@ -64,10 +64,13 @@ class _CircularTimerState extends ConsumerState<CircularTimer> {
         final maxWidth = constraints.maxWidth;
         final maxHeight = constraints.maxHeight;
         final availableSize = maxWidth < maxHeight ? maxWidth : maxHeight;
-        final calculatedSize = availableSize * 0.75; // Use 75% of available space
-        final timerSize = calculatedSize.clamp(80.0, 350.0); // Wider range, smaller minimum
-        final fontSize = (timerSize / 6).clamp(16.0, 42.0); // Better font scaling
-        
+        final calculatedSize =
+            availableSize * 0.75; // Use 75% of available space
+        final timerSize =
+            calculatedSize.clamp(80.0, 350.0); // Wider range, smaller minimum
+        final fontSize =
+            (timerSize / 6).clamp(16.0, 42.0); // Better font scaling
+
         return SizedBox(
           width: timerSize,
           height: timerSize,

@@ -29,7 +29,8 @@ class JenkinsProvider implements CiProvider {
   @override
   Future<CiRun> fetchLatestRun() async {
     // Strip trailing slash so we can append /lastBuild/api/json cleanly.
-    final base = jobUrl.endsWith('/') ? jobUrl.substring(0, jobUrl.length - 1) : jobUrl;
+    final base =
+        jobUrl.endsWith('/') ? jobUrl.substring(0, jobUrl.length - 1) : jobUrl;
     final url = '$base/lastBuild/api/json';
 
     final headers = <String, String>{};
@@ -54,7 +55,8 @@ class JenkinsProvider implements CiProvider {
       final data = json.decode(response.body) as Map<String, dynamic>;
 
       final building = data['building'] as bool? ?? false;
-      final result = data['result'] as String?; // 'SUCCESS' | 'FAILURE' | 'ABORTED' | 'UNSTABLE' | null
+      final result = data['result']
+          as String?; // 'SUCCESS' | 'FAILURE' | 'ABORTED' | 'UNSTABLE' | null
 
       final String status;
       if (building) {

@@ -36,7 +36,6 @@ class _HorizontalTimerState extends ConsumerState<HorizontalTimer> {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -78,7 +77,9 @@ class _HorizontalTimerState extends ConsumerState<HorizontalTimer> {
                       setState(() {
                         _currentTime = newTime;
                       });
-                      ref.read(timerProvider.notifier).updateCurrentTime(newTime);
+                      ref
+                          .read(timerProvider.notifier)
+                          .updateCurrentTime(newTime);
                     }
                   });
                 }
@@ -97,7 +98,8 @@ class _HorizontalTimerState extends ConsumerState<HorizontalTimer> {
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final progress = (widget.duration - _currentTime) / widget.duration;
+              final progress =
+                  (widget.duration - _currentTime) / widget.duration;
               return Stack(
                 children: [
                   Container(

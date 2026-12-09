@@ -53,28 +53,32 @@ void main() {
   group('PeopleSection', () {
     group('header', () {
       testWidgets('shows Team Members title', (tester) async {
-        await _pump(tester, _buildSection(
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+            ));
         expect(find.text('Team Members'), findsOneWidget);
       });
 
       testWidgets('shows paste and add buttons', (tester) async {
-        await _pump(tester, _buildSection(
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+            ));
         expect(find.byIcon(Icons.content_paste), findsOneWidget);
         expect(find.byIcon(Icons.add), findsOneWidget);
       });
@@ -82,16 +86,18 @@ void main() {
       testWidgets('paste button calls callback when clipboard is valid',
           (tester) async {
         var pasted = false;
-        await _pump(tester, _buildSection(
-          hasValidClipboardContent: true,
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () => pasted = true,
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              hasValidClipboardContent: true,
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () => pasted = true,
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+            ));
         await tester.tap(find.byIcon(Icons.content_paste));
         expect(pasted, isTrue);
       });
@@ -99,31 +105,35 @@ void main() {
       testWidgets('paste button is disabled when clipboard is empty',
           (tester) async {
         var pasted = false;
-        await _pump(tester, _buildSection(
-          hasValidClipboardContent: false,
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () => pasted = true,
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              hasValidClipboardContent: false,
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () => pasted = true,
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+            ));
         await tester.tap(find.byIcon(Icons.content_paste));
         expect(pasted, isFalse);
       });
 
       testWidgets('add button calls onToggleAddPerson', (tester) async {
         var toggled = false;
-        await _pump(tester, _buildSection(
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () => toggled = true,
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () => toggled = true,
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+            ));
         await tester.tap(find.byIcon(Icons.add));
         expect(toggled, isTrue);
       });
@@ -131,15 +141,17 @@ void main() {
       testWidgets('menu clear all calls onClearAllParticipants',
           (tester) async {
         var cleared = false;
-        await _pump(tester, _buildSection(
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () => cleared = true,
-          onShuffleParticipants: () {},
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () => cleared = true,
+              onShuffleParticipants: () {},
+            ));
         await tester.tap(find.byIcon(Icons.more_vert));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Clear all'));
@@ -148,15 +160,17 @@ void main() {
 
       testWidgets('menu shuffle calls onShuffleParticipants', (tester) async {
         var shuffled = false;
-        await _pump(tester, _buildSection(
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () => shuffled = true,
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () => shuffled = true,
+            ));
         await tester.tap(find.byIcon(Icons.more_vert));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Shuffle order'));
@@ -166,31 +180,35 @@ void main() {
 
     group('people list', () {
       testWidgets('shows all people names', (tester) async {
-        await _pump(tester, _buildSection(
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+            ));
         expect(find.text('Alice'), findsOneWidget);
         expect(find.text('Bob'), findsOneWidget);
         expect(find.text('Carol'), findsOneWidget);
       });
 
       testWidgets('shows empty state when no people', (tester) async {
-        await _pump(tester, _buildSection(
-          people: const [],
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              people: const [],
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+            ));
         expect(find.text('No team members added'), findsOneWidget);
         expect(find.text('Alice'), findsNothing);
       });
@@ -198,15 +216,17 @@ void main() {
       testWidgets('remove button calls onRemovePerson with index',
           (tester) async {
         final removed = <int>[];
-        await _pump(tester, _buildSection(
-          onAddPerson: () {},
-          onRemovePerson: removed.add,
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              onAddPerson: () {},
+              onRemovePerson: removed.add,
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+            ));
         // Tap Alice's close button
         await tester.tap(find.byIcon(Icons.close).first);
         expect(removed, [0]);
@@ -215,16 +235,18 @@ void main() {
       testWidgets('tapping a person calls onPersonSelected with index',
           (tester) async {
         final selected = <int>[];
-        await _pump(tester, _buildSection(
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-          onPersonSelected: selected.add,
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+              onPersonSelected: selected.add,
+            ));
         await tester.tap(find.text('Bob'));
         expect(selected, [1]);
       });
@@ -232,17 +254,19 @@ void main() {
       testWidgets('tapping already-selected person does not re-select',
           (tester) async {
         final selected = <int>[];
-        await _pump(tester, _buildSection(
-          currentPersonIndex: 1,
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-          onPersonSelected: selected.add,
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              currentPersonIndex: 1,
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+              onPersonSelected: selected.add,
+            ));
         await tester.tap(find.text('Bob'));
         expect(selected, isEmpty);
       });
@@ -250,29 +274,33 @@ void main() {
 
     group('add person form', () {
       testWidgets('hidden by default', (tester) async {
-        await _pump(tester, _buildSection(
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+            ));
         expect(find.byType(TextField), findsNothing);
       });
 
       testWidgets('shown when showAddPerson is true', (tester) async {
-        await _pump(tester, _buildSection(
-          showAddPerson: true,
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              showAddPerson: true,
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+            ));
         expect(find.byType(TextField), findsOneWidget);
         expect(find.text('Enter team member name'), findsOneWidget);
       });
@@ -282,16 +310,18 @@ void main() {
       testWidgets('arrow down then enter selects focused person',
           (tester) async {
         final selected = <int>[];
-        await _pump(tester, _buildSection(
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-          onPersonSelected: selected.add,
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+              onPersonSelected: selected.add,
+            ));
         // Focus the section (tap header — requests focus without picking a person)
         await tester.tap(find.text('Team Members'));
         await tester.pumpAndSettle();
@@ -303,16 +333,18 @@ void main() {
       testWidgets('arrow up from nothing focuses the last person',
           (tester) async {
         final selected = <int>[];
-        await _pump(tester, _buildSection(
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-          onPersonSelected: selected.add,
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+              onPersonSelected: selected.add,
+            ));
         await tester.tap(find.text('Team Members'));
         await tester.pumpAndSettle();
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
@@ -322,17 +354,19 @@ void main() {
 
       testWidgets('shift+arrow down moves person down', (tester) async {
         final movesDown = <int>[];
-        await _pump(tester, _buildSection(
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-          onPersonSelected: (i) {},
-          onMovePersonDown: movesDown.add,
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+              onPersonSelected: (i) {},
+              onMovePersonDown: movesDown.add,
+            ));
         // Focus the section, select the first item
         await tester.tap(find.text('Alice'));
         // Move it down
@@ -344,17 +378,19 @@ void main() {
 
       testWidgets('shift+arrow up moves person up', (tester) async {
         final movesUp = <int>[];
-        await _pump(tester, _buildSection(
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-          onPersonSelected: (i) {},
-          onMovePersonUp: movesUp.add,
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+              onPersonSelected: (i) {},
+              onMovePersonUp: movesUp.add,
+            ));
         await tester.tap(find.text('Carol'));
         await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
@@ -364,15 +400,17 @@ void main() {
 
       testWidgets('shift+backspace removes focused person', (tester) async {
         final removed = <int>[];
-        await _pump(tester, _buildSection(
-          onAddPerson: () {},
-          onRemovePerson: removed.add,
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              onAddPerson: () {},
+              onRemovePerson: removed.add,
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+            ));
         await tester.tap(find.text('Bob'));
         await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
         await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
@@ -387,17 +425,19 @@ void main() {
       testWidgets('arrow up scrolls to bring far-away item into viewport',
           (tester) async {
         final selected = <int>[];
-        await _pump(tester, _buildSection(
-          people: manyPeople,
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-          onPersonSelected: selected.add,
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              people: manyPeople,
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+              onPersonSelected: selected.add,
+            ));
         // Focus the section without picking a person
         await tester.tap(find.text('Team Members'));
         await tester.pumpAndSettle();
@@ -423,16 +463,18 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
-        await _pump(tester, _buildSection(
-          people: manyPeople,
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              people: manyPeople,
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+            ));
         await tester.tap(find.text('Team Members'));
         await tester.pumpAndSettle();
 
@@ -453,16 +495,18 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
-        await _pump(tester, _buildSection(
-          people: manyPeople,
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              people: manyPeople,
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+            ));
         // Count how many rows are visible, then step one past the edge
         final visibleRows =
             tester.widgetList(find.textContaining('Person ')).length;
@@ -488,17 +532,19 @@ void main() {
         addTearDown(tester.view.reset);
 
         final selected = <int>[];
-        await _pump(tester, _buildSection(
-          people: manyPeople,
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-          onPersonSelected: selected.add,
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              people: manyPeople,
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+              onPersonSelected: selected.add,
+            ));
         await tester.tap(find.text('Team Members'));
         await tester.pumpAndSettle();
 
@@ -532,24 +578,27 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
-        await _pump(tester, _buildSection(
-          people: manyPeople,
-          currentPersonIndex: 0,
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              people: manyPeople,
+              currentPersonIndex: 0,
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+            ));
         expect(find.text('Person 0'), findsOneWidget);
         final visibleRows =
             tester.widgetList(find.textContaining('Person ')).length;
 
         // Change selection to an item just below the viewport — remounts nothing because
         // the elements update in place, so didUpdateWidget triggers _scrollTo
-        await tester.pumpWidget(MaterialApp(home: Scaffold(
+        await tester.pumpWidget(MaterialApp(
+            home: Scaffold(
           body: _buildSection(
             people: manyPeople,
             currentPersonIndex: visibleRows,
@@ -569,28 +618,30 @@ void main() {
         expect(find.text('Person 0'), findsNothing);
       });
 
-      testWidgets(
-          'scrolls when currentPersonIndex changes to a far-away item',
+      testWidgets('scrolls when currentPersonIndex changes to a far-away item',
           (tester) async {
         tester.view.physicalSize = const Size(800, 400);
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
-        await _pump(tester, _buildSection(
-          people: manyPeople,
-          currentPersonIndex: 0,
-          onAddPerson: () {},
-          onRemovePerson: (_) {},
-          onToggleAddPerson: () {},
-          onCancelAddPerson: () {},
-          onPasteParticipantList: () {},
-          onClearAllParticipants: () {},
-          onShuffleParticipants: () {},
-        ));
+        await _pump(
+            tester,
+            _buildSection(
+              people: manyPeople,
+              currentPersonIndex: 0,
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+            ));
         expect(find.text('Person 0'), findsOneWidget);
 
         // Jump selection to the very bottom (not built at all — estimate path)
-        await tester.pumpWidget(MaterialApp(home: Scaffold(
+        await tester.pumpWidget(MaterialApp(
+            home: Scaffold(
           body: _buildSection(
             people: manyPeople,
             currentPersonIndex: 39,

@@ -100,10 +100,11 @@ void main() {
   });
 
   group('TimerSection header', () {
-    testWidgets('shows "Daily Standup" title in pre-start state', (tester) async {
+    testWidgets('shows "Daily Standup" title in pre-start state',
+        (tester) async {
       await tester.binding.setSurfaceSize(const Size(1200, 800));
-      await tester.pumpWidget(
-          _wrap(_section(people: ['Alice', 'Bob', 'Carol'])));
+      await tester
+          .pumpWidget(_wrap(_section(people: ['Alice', 'Bob', 'Carol'])));
       await tester.pump();
       expect(find.text('Daily Standup'), findsOneWidget);
       expect(find.text('Alice'), findsNothing);
@@ -111,13 +112,14 @@ void main() {
 
     testWidgets('shows participant count in pre-start state', (tester) async {
       await tester.binding.setSurfaceSize(const Size(1200, 800));
-      await tester.pumpWidget(
-          _wrap(_section(people: ['Alice', 'Bob', 'Carol'])));
+      await tester
+          .pumpWidget(_wrap(_section(people: ['Alice', 'Bob', 'Carol'])));
       await tester.pump();
       expect(find.text('3 participants'), findsOneWidget);
     });
 
-    testWidgets('shows current person name while timer is running', (tester) async {
+    testWidgets('shows current person name while timer is running',
+        (tester) async {
       await tester.binding.setSurfaceSize(const Size(1200, 800));
       await tester.pumpWidget(_wrap(_section(
         people: ['Alice', 'Bob'],
@@ -131,8 +133,9 @@ void main() {
   });
 
   group('Timer section', () {
-    testWidgets('shows Start Timer then Pause when widget rebuild with different isRunning value', 
-      (tester) async {
+    testWidgets(
+        'shows Start Timer then Pause when widget rebuild with different isRunning value',
+        (tester) async {
       await tester.binding.setSurfaceSize(const Size(1200, 800));
       await tester.pumpWidget(_wrap(_section(
         people: ['Alice', 'Bob'],

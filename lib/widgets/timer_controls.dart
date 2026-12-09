@@ -30,7 +30,8 @@ class TimerControls extends StatelessWidget {
               onPressed: onResetTimer,
               style: ElevatedButton.styleFrom(
                 backgroundColor: buttonSecondaryBg,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -63,7 +64,8 @@ class TimerControls extends StatelessWidget {
           child: ElevatedButton(
             onPressed: isDisabled ? null : onToggleTimer,
             style: ElevatedButton.styleFrom(
-              backgroundColor: isDisabled ? theme.disabledColor : theme.colorScheme.primary,
+              backgroundColor:
+                  isDisabled ? theme.disabledColor : theme.colorScheme.primary,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
