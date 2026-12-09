@@ -26,7 +26,7 @@ pre-commit *args:
 [doc('Install project dependencies.')]
 setup:
     sudo apt-get update
-    sudo apt-get install -y libgtk-3-dev
+    sudo apt-get install -y clang cmake ninja-build libgtk-3-dev libstdc++-12-dev
     sudo snap install --classic flutter
 
 [doc('Run unit tests.')]
