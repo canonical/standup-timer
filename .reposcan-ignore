@@ -1,0 +1,7 @@
+# .reposcan-ignore
+#   <tool>  <ruleId>  <path-glob>  [content-regex]
+
+# treat the following as verified action creators
+poutine  github_action_from_unverified_creator_used  **  "uses: canonical/"
+poutine  github_action_from_unverified_creator_used  **  "uses: j178/"
+poutine  github_action_from_unverified_creator_used  **  "uses: snapcore/"
