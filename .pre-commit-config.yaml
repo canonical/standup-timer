@@ -5,6 +5,12 @@ repos:
       - id: zizmor
   - repo: local
     hooks:
+      - id: just-fmt
+        name: format justfile
+        entry: just --fmt
+        language: system
+        files: ^justfile$
+        pass_filenames: false
       - id: flutter-lock
         name: check lockfile
         entry: flutter pub get --enforce-lockfile
