@@ -39,6 +39,15 @@ test *args="--coverage":
 build *args="linux":
     @flutter build "$@"
 
+[doc('Clean the build artifacts.')]
+clean:
+    @flutter clean
+
+[doc('Run the application.')]
+[positional-arguments]
+run *args:
+    @flutter run "$@"
+
 [doc('Analyze the code.')]
 analyze: (pre-commit ["--all-files", "flutter-analyze"])
 
