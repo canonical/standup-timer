@@ -48,6 +48,8 @@ Follow the [conventional branch](https://conventionalbranch.org/) specification 
 
 Follow the [conventional commits](https://www.conventionalcommits.org/en/v1.0.0/) specification for commits.
 
+Ensure pre-commit hooks run and pass.
+
 ### Stack
 
 The [official quick start](https://docs.github.com/en/pull-requests/get-started/stacked-prs-quickstart) is authoritative for installation and command behavior.
