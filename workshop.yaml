@@ -11,5 +11,10 @@ connections:
   - plug: flutter:desktop
     slot: system:desktop
 actions:
+  pre-commit: just pre-commit "$@"
   build: just build "$@"
+  clean: just clean
   test: just test "$@"
+  run: just run "$@"
+  analyze: just analyze
+  format: just format
