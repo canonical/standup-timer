@@ -22,7 +22,7 @@ just help
 
 ### Pre-commit Hooks
 
-Pre-commit hooks are provided to ensure the code you commit and push follow our requirements.
+Pre-commit hooks are provided to ensure the code you commit and push follows our requirements.
 
 You can install the pre-commit hooks with the following just recipe:
 
