@@ -22,7 +22,9 @@ just help
 
 ### Pre-commit Hooks
 
-Pre-commit hooks are provided to ensure the code you commit and push follows our requirements.
+[Pre-commit] hooks are provided to ensure the code you commit and push follows our requirements.
+
+We recommend you install [prek], as it is faster than pre-commit.
 
 You can install the pre-commit hooks with the following just recipe:
 
@@ -44,44 +46,46 @@ just pre-commit --all-files
 To analyze the code, run:
 
 ```shell
-flutter analyze
+just analyze
 ```
 
 > [!TIP]
 > The provided pre-commit hooks will analyze your code automatically.
+
+### Format
+
+To format the code, run:
+
+```shell
+just format
+```
+
+> [!TIP]
+> The provided pre-commit hooks will format your code automatically.
 
 ### Unit Tests
 
 To test the application, run:
 
 ```shell
-flutter test
+just test
 ```
-
-> [!TIP]
-> The equivalent just recipe is `just test`.
 
 ## Build
 
 To build the application locally, run:
 
 ```shell
-flutter build linux
+just build
 ```
-
-> [!TIP]
-> The equivalent just recipe is `just build`.
 
 ## Package
 
 To package Stand-Up Timer, install [`snapcraft`][snapcraft] and run:
 
 ```shell
-snapcraft pack
+just snap
 ```
-
-> [!TIP]
-> The equivalent just recipe is `just snap`.
 
 The above command will create a `standup-timer_*.snap` file, install it with
 `snap`:
@@ -105,6 +109,8 @@ To contribute to Stand-Up Timer you must sign the [Canonical CLA] (Contributor L
 [canonical cla]: https://ubuntu.com/legal/contributors
 [flutter]: https://flutter.dev/
 [just]: https://github.com/casey/just
+[pre-commit]: https://pre-commit.com/
+[prek]: https://github.com/j178/prek
 [pull request template]: .github/pull_request_template.md
 [sign commits]: https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits
 [snapcraft]: https://github.com/canonical/snapcraft
