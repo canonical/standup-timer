@@ -39,6 +39,12 @@ test *args="--coverage":
 build *args="linux":
     @flutter build "$@"
 
+[doc('Analyze the code.')]
+analyze: (pre-commit ["--all-files", "flutter-analyze"])
+
+[doc('Format the code.')]
+format: (pre-commit ["--all-files", "dart-format"])
+
 [doc('Package snap.')]
 [positional-arguments]
 snap *args:
