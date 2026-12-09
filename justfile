@@ -32,3 +32,13 @@ setup:
 [doc('Run unit tests.')]
 test:
     @flutter test --coverage
+
+[doc('Run build command.')]
+[positional-arguments]
+build *args:
+    @flutter build "$@"
+
+[doc('Package snap.')]
+[positional-arguments]
+snap *args:
+    @snapcraft pack "$@"
