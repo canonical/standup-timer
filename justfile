@@ -30,12 +30,13 @@ setup:
     sudo snap install --classic flutter
 
 [doc('Run unit tests.')]
-test:
-    @flutter test --coverage
+[positional-arguments]
+test *args="--coverage":
+    @flutter test "$@"
 
 [doc('Run build command.')]
 [positional-arguments]
-build *args:
+build *args="linux":
     @flutter build "$@"
 
 [doc('Package snap.')]
