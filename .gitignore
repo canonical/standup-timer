@@ -50,3 +50,6 @@ app.*.map.json
 /prime/
 /stage/
 *.snap
+
+# Workshop
+*.workshop.lock
