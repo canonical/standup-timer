@@ -27,7 +27,7 @@ jobs:
         uses: canonical/launch-workshop@b9e184e38f49808ced78e25de19483fe02484c46 # v1.0.1
         with:
           cache: |
-            flutter:cache
+            flutter:pub-cache
             prek:cache
       # TODO: Replace with `just prek` after just sdk is updated.
       # See: https://github.com/lucabello/just-workshop-sdk/issues/1
@@ -55,7 +55,7 @@ jobs:
         uses: canonical/launch-workshop@b9e184e38f49808ced78e25de19483fe02484c46 # v1.0.1
         with:
           cache: |
-            flutter:cache
+            flutter:pub-cache
       # TODO: Replace with `just test` after just sdk is updated.
       # See: https://github.com/lucabello/just-workshop-sdk/issues/1
       - name: Test
