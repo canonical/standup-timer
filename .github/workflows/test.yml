@@ -73,6 +73,15 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y xvfb libglu1-mesa gsettings-desktop-schemas
+      - name: Prepare environment
+        run: |
+          echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$UID/bus" >> "$GITHUB_ENV"
+          echo "XDG_RUNTIME_DIR=/run/user/$UID" >> "$GITHUB_ENV"
+          gsettings set org.gnome.desktop.interface gtk-theme 'Yaru'
+          Xvfb :99 -screen 0 1920x1080x24 &
+          echo "DISPLAY=:99" >> "$GITHUB_ENV"
       - name: Launch Workshop
         uses: canonical/launch-workshop@b9e184e38f49808ced78e25de19483fe02484c46 # v1.0.1
         with:
@@ -80,5 +89,7 @@ jobs:
             flutter:pub-cache
       - name: Connect desktop interface
         run: workshop connect standup-timer/flutter:desktop
+      # TODO: Replace with `just integration` after just sdk is updated.
+      # See: https://github.com/lucabello/just-workshop-sdk/issues/1
       - name: Test
         run: workshop exec -- flutter test integration_test
