@@ -32,3 +32,8 @@ setup:
 [doc('Run unit tests.')]
 test:
     flutter test --coverage
+
+[doc('Run integration tests.')]
+[positional-arguments]
+integration *args:
+    @flutter test integration_test "$@"

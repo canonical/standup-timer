@@ -8,7 +8,6 @@
 .buildlog/
 .history
 .svn/
-.vscode/
 .venv/
 migrate_working_dir/
 coverage/
@@ -19,10 +18,9 @@ coverage/
 *.iws
 .idea/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
+# VS Code related
+.vscode/*
+!.vscode/extensions.json
 
 # Flutter/Dart/Pub related
 **/doc/api/
@@ -50,3 +48,6 @@ app.*.map.json
 /prime/
 /stage/
 *.snap
+
+# Workshop
+*.workshop.lock
