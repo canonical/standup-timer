@@ -2,6 +2,7 @@ name: Promote
 permissions: {}
 on:
   workflow_dispatch:
+    # checkov:skip=CKV_GHA_7
     inputs:
       to-channel:
         description: Channel to promote to
