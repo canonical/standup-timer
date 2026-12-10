@@ -13,7 +13,7 @@ IMPORTANT: Read the `.kb/agents.md` file.
 
 ## State and integrations
 
-- `lib/providers/participants_provider.dart` owns participant order and current speaker; `lib/services/participant_service.dart` persists names in `shared_preferences` and parses clipboard email-address lists. Names can be added, removed, reordered, or shuffled.
+- `lib/providers/participants_provider.dart` owns participant order and current speaker; `lib/services/participant_service.dart` persists names in `shared_preferences` and reads plain-text email-address lists through Flutter's built-in clipboard API. Names can be added, removed, reordered, or shuffled.
 - `lib/providers/timer_provider.dart` owns the countdown controller, running state, and per-person duration (120 seconds by default, persisted in `shared_preferences`). `lib/widgets/circular_timer.dart` wraps `circular_countdown_timer` and reports ticks/completion; `TimerPage` advances speakers and resets or restarts the timer.
 - `lib/services/config_service.dart` reads `~/.config/standup-timer/workflows.yaml` and creates GitHub Actions or Jenkins implementations of `CiProvider` (`lib/services/ci_provider.dart`). `lib/providers/workflows_provider.dart` fetches their latest `CiRun` results on demand and every 60 seconds for the dashboard. See `README.md` for the configuration format and Snap-specific path.
 

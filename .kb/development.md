@@ -25,6 +25,7 @@ Common recipes:
 - `just install-hooks` installs the pre-commit hooks.
 - `just pre-commit --all-files` runs all pre-commit hooks.
 - `just test` runs unit tests with coverage.
+- `just integration` runs the Flutter app integration tests. The tests use isolated mock shared preferences so they do not change saved user settings.
 - `just analyze` analyzes the code.
 - `just format` formats the code.
 - `just run` runs the application.
