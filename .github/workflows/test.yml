@@ -77,11 +77,22 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y xvfb libglu1-mesa gsettings-desktop-schemas
       - name: Prepare environment
         run: |
-          echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$UID/bus" >> "$GITHUB_ENV"
-          echo "XDG_RUNTIME_DIR=/run/user/$UID" >> "$GITHUB_ENV"
+          export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$UID/bus"
+          export XDG_RUNTIME_DIR="/run/user/$UID"
+          export DISPLAY=:99
           gsettings set org.gnome.desktop.interface gtk-theme 'Yaru'
-          Xvfb :99 -screen 0 1920x1080x24 &
-          echo "DISPLAY=:99" >> "$GITHUB_ENV"
+
+          Xvfb :99 -ac -screen 0 1920x1080x24 &
+          for _ in $(seq 1 50); do
+            test -S /tmp/.X11-unix/X99 && break
+            sleep 1
+          done
+          test -S /tmp/.X11-unix/X99
+          systemctl --user set-environment DISPLAY="$DISPLAY" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR"
+
+          echo "DBUS_SESSION_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS" >> "$GITHUB_ENV"
+          echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          echo "DISPLAY=$DISPLAY" >> "$GITHUB_ENV"
       - name: Launch Workshop
         uses: canonical/launch-workshop@b9e184e38f49808ced78e25de19483fe02484c46 # v1.0.1
         with:
