@@ -2,6 +2,7 @@ name: standup-timer
 base: ubuntu@26.04
 sdks:
   - name: flutter
+  - name: project-integration-tools
   - name: just
   - name: prek
   - name: opencode
