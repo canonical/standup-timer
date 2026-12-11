@@ -19,7 +19,12 @@ stand-up or daily-scrum meetings.
 - Next person – Skip ahead manually.
 - Restart – Reset the whole session without closing the app.
 
-![Screenshot](./screenshot.png)
+The countdown uses Ubuntu typography in both light and dark themes.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./screenshot-dark.png">
+  <img alt="Stand-Up Timer screenshot" src="./screenshot.png">
+</picture>
 
 ## Installation
 

@@ -6,7 +6,9 @@ import 'package:standup/comic.dart';
 import 'package:standup/providers/workflows_provider.dart';
 import 'package:standup/screens/dashboard_screen.dart';
 import 'package:standup/widgets/circular_timer.dart';
+import 'package:standup/widgets/horizontal_timer.dart';
 import 'package:standup/widgets/timer_section.dart';
+import 'package:yaru/yaru.dart';
 
 // Settled, no-op provider override so DashboardScreen builds without
 // touching the filesystem.
@@ -44,6 +46,62 @@ TimerSection _section({
     );
 
 void main() {
+  group('Timer typography', () {
+    for (final theme in [yaruLight, yaruDark]) {
+      for (final horizontal in [false, true]) {
+        testWidgets(
+            '${horizontal ? 'horizontal' : 'circular'} countdown uses Ubuntu in ${theme.brightness.name} mode',
+            (tester) async {
+          final controller = CountDownController();
+          await tester.pumpWidget(ProviderScope(
+            child: MaterialApp(
+              theme: theme,
+              home: Scaffold(
+                body: Center(
+                  child: SizedBox(
+                    width: 400,
+                    height: 400,
+                    child: horizontal
+                        ? HorizontalTimer(
+                            controller: controller,
+                            duration: 120,
+                            onComplete: () {},
+                          )
+                        : CircularTimer(
+                            controller: controller,
+                            duration: 120,
+                            hasElapsedTime: false,
+                            isRunning: false,
+                            onComplete: () {},
+                          ),
+                  ),
+                ),
+              ),
+            ),
+          ));
+
+          void expectUbuntuCountdown(String time) {
+            final text = tester.widget<Text>(find.text(time));
+            final style = text.style!;
+            expect(style.fontFamily, 'packages/yaru/Ubuntu');
+            expect(style.fontWeight, FontWeight.bold);
+            expect(style.color, theme.colorScheme.onSurface);
+            expect(style.fontSize, horizontal ? 24 : 42);
+          }
+
+          expectUbuntuCountdown('02:00');
+          controller.start();
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 2));
+          expectUbuntuCountdown('01:58');
+          controller.pause();
+          await tester.pump(const Duration(seconds: 2));
+          expectUbuntuCountdown('01:58');
+        });
+      }
+    }
+  });
+
   group('TimerSection pre-start flow', () {
     testWidgets('shows ComicScreen in initial state with no participants',
         (tester) async {
