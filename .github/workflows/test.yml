@@ -52,15 +52,13 @@ jobs:
           cache: |
             flutter:pub-cache
             prek:cache
-      # TODO: Replace with `workshop run pre-commit ...` after just sdk is updated.
-      # See: https://github.com/lucabello/just-workshop-sdk/issues/1
       - name: Run checks
         run: |
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then
-            workshop exec -- prek run --all-files
+            workshop run pre-commit run --all-files
           else
-            workshop exec --env=GITHUB_TOKEN --env=PRE_COMMIT_FROM_REF --env=PRE_COMMIT_TO_REF \
-              -- prek run --from-ref "$PRE_COMMIT_FROM_REF" --to-ref "$PRE_COMMIT_TO_REF"
+            workshop run --env=GITHUB_TOKEN --env=PRE_COMMIT_FROM_REF --env=PRE_COMMIT_TO_REF \
+              -- pre-commit --from-ref "$PRE_COMMIT_FROM_REF" --to-ref "$PRE_COMMIT_TO_REF"
           fi
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -79,10 +77,8 @@ jobs:
         with:
           cache: |
             flutter:pub-cache
-      # TODO: Replace with `workshop run test` after just sdk is updated.
-      # See: https://github.com/lucabello/just-workshop-sdk/issues/1
       - name: Test
-        run: workshop exec -- flutter test --coverage
+        run: workshop run test
       - name: Upload coverage
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
