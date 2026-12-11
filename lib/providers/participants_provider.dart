@@ -8,18 +8,40 @@ class ParticipantsState {
   final bool showAddPerson;
   final bool hasValidClipboardContent;
 
+  /// Names of the people who are not in the meeting. They are skipped by the
+  /// timer rotation. This is session-only and is not persisted.
+  final Set<String> absentPeople;
+
   const ParticipantsState({
     required this.people,
     required this.currentPersonIndex,
     required this.showAddPerson,
     required this.hasValidClipboardContent,
+    this.absentPeople = const {},
   });
+
+  bool isAbsent(int index) => absentPeople.contains(people[index]);
+
+  /// People that take part in the rotation, in list order.
+  List<String> get activePeople =>
+      people.where((name) => !absentPeople.contains(name)).toList();
+
+  /// Position of the current person within [activePeople].
+  int get activePersonIndex => people
+      .take(currentPersonIndex)
+      .where((name) => !absentPeople.contains(name))
+      .length;
+
+  bool get hasPreviousPerson => activePersonIndex > 0;
+
+  bool get hasNextPerson => activePersonIndex < activePeople.length - 1;
 
   ParticipantsState copyWith({
     List<String>? people,
     int? currentPersonIndex,
     bool? showAddPerson,
     bool? hasValidClipboardContent,
+    Set<String>? absentPeople,
   }) {
     return ParticipantsState(
       people: people ?? this.people,
@@ -27,6 +49,7 @@ class ParticipantsState {
       showAddPerson: showAddPerson ?? this.showAddPerson,
       hasValidClipboardContent:
           hasValidClipboardContent ?? this.hasValidClipboardContent,
+      absentPeople: absentPeople ?? this.absentPeople,
     );
   }
 }
@@ -84,9 +107,23 @@ class ParticipantsNotifier extends Notifier<ParticipantsState> {
     }
   }
 
+  /// Returns the first active person at or after [from], falling back to the
+  /// closest active person before it. Returns [from] if everyone is absent.
+  static int _nearestActiveIndex(
+      List<String> people, Set<String> absentPeople, int from) {
+    for (var i = from; i < people.length; i++) {
+      if (!absentPeople.contains(people[i])) return i;
+    }
+    for (var i = min(from, people.length) - 1; i >= 0; i--) {
+      if (!absentPeople.contains(people[i])) return i;
+    }
+    return from;
+  }
+
   void removePerson(int index) {
     final newPeople = [...state.people];
-    newPeople.removeAt(index);
+    final removed = newPeople.removeAt(index);
+    final newAbsent = {...state.absentPeople}..remove(removed);
 
     int newCurrentIndex = state.currentPersonIndex;
     if (newCurrentIndex >= newPeople.length && newPeople.isNotEmpty) {
@@ -97,7 +134,9 @@ class ParticipantsNotifier extends Notifier<ParticipantsState> {
 
     state = state.copyWith(
       people: newPeople,
-      currentPersonIndex: newCurrentIndex,
+      currentPersonIndex:
+          _nearestActiveIndex(newPeople, newAbsent, newCurrentIndex),
+      absentPeople: newAbsent,
     );
     _saveParticipantList();
   }
@@ -106,6 +145,7 @@ class ParticipantsNotifier extends Notifier<ParticipantsState> {
     state = state.copyWith(
       people: [],
       currentPersonIndex: 0,
+      absentPeople: {},
     );
     _saveParticipantList();
   }
@@ -117,27 +157,71 @@ class ParticipantsNotifier extends Notifier<ParticipantsState> {
       shuffledPeople.shuffle(random);
       state = state.copyWith(
         people: shuffledPeople,
-        currentPersonIndex: 0,
+        currentPersonIndex:
+            _nearestActiveIndex(shuffledPeople, state.absentPeople, 0),
       );
       _saveParticipantList();
     }
   }
 
   void setCurrentPersonIndex(int index) {
-    if (index >= 0 && index < state.people.length) {
+    if (index >= 0 && index < state.people.length && !state.isAbsent(index)) {
       state = state.copyWith(currentPersonIndex: index);
     }
   }
 
+  /// Selects the person at [activeIndex] within [ParticipantsState.activePeople].
+  void setActivePersonIndex(int activeIndex) {
+    var position = 0;
+    for (var i = 0; i < state.people.length; i++) {
+      if (state.isAbsent(i)) continue;
+      if (position == activeIndex) {
+        state = state.copyWith(currentPersonIndex: i);
+        return;
+      }
+      position++;
+    }
+  }
+
+  /// Moves the current person back to the first active person.
+  void resetCurrentPerson() {
+    state = state.copyWith(
+      currentPersonIndex:
+          _nearestActiveIndex(state.people, state.absentPeople, 0),
+    );
+  }
+
+  /// Toggles whether the person at [index] is in the meeting. If that was the
+  /// current person, the turn moves to the nearest person who is present.
+  void toggleAbsent(int index) {
+    if (index < 0 || index >= state.people.length) return;
+
+    final name = state.people[index];
+    final newAbsent = {...state.absentPeople};
+    if (!newAbsent.remove(name)) newAbsent.add(name);
+
+    state = state.copyWith(
+      absentPeople: newAbsent,
+      currentPersonIndex: _nearestActiveIndex(
+          state.people, newAbsent, state.currentPersonIndex),
+    );
+  }
+
   void previousPerson() {
-    if (state.currentPersonIndex > 0) {
-      state = state.copyWith(currentPersonIndex: state.currentPersonIndex - 1);
+    for (var i = state.currentPersonIndex - 1; i >= 0; i--) {
+      if (!state.isAbsent(i)) {
+        state = state.copyWith(currentPersonIndex: i);
+        return;
+      }
     }
   }
 
   void nextPerson() {
-    if (state.currentPersonIndex < state.people.length - 1) {
-      state = state.copyWith(currentPersonIndex: state.currentPersonIndex + 1);
+    for (var i = state.currentPersonIndex + 1; i < state.people.length; i++) {
+      if (!state.isAbsent(i)) {
+        state = state.copyWith(currentPersonIndex: i);
+        return;
+      }
     }
   }
 
@@ -220,7 +304,8 @@ class ParticipantsNotifier extends Notifier<ParticipantsState> {
 
             state = state.copyWith(
               people: allParticipants,
-              currentPersonIndex: 0,
+              currentPersonIndex:
+                  _nearestActiveIndex(allParticipants, state.absentPeople, 0),
             );
             _saveParticipantList();
           }

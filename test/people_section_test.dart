@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +21,8 @@ PeopleSection _buildSection({
   Function(int)? onPersonSelected,
   Function(int)? onMovePersonUp,
   Function(int)? onMovePersonDown,
+  Set<String> absentPeople = const {},
+  Function(int)? onToggleAbsent,
 }) {
   return PeopleSection(
     people: people,
@@ -37,6 +40,8 @@ PeopleSection _buildSection({
     onPersonSelected: onPersonSelected,
     onMovePersonUp: onMovePersonUp,
     onMovePersonDown: onMovePersonDown,
+    absentPeople: absentPeople,
+    onToggleAbsent: onToggleAbsent,
   );
 }
 
@@ -268,6 +273,118 @@ void main() {
               onPersonSelected: selected.add,
             ));
         await tester.tap(find.text('Bob'));
+        expect(selected, isEmpty);
+      });
+    });
+
+    group('absent people', () {
+      Color? backgroundOf(WidgetTester tester, String name) {
+        final containers = find
+            .ancestor(of: find.text(name), matching: find.byType(Container))
+            .evaluate()
+            .map((element) => element.widget as Container);
+        return containers
+            .map((c) => c.decoration)
+            .whereType<BoxDecoration>()
+            .firstWhere((d) => d.color != null)
+            .color;
+      }
+
+      testWidgets('right-click calls onToggleAbsent with index',
+          (tester) async {
+        final toggled = <int>[];
+        await _pump(
+            tester,
+            _buildSection(
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+              onToggleAbsent: toggled.add,
+            ));
+        await tester.tap(find.text('Bob'), buttons: kSecondaryButton);
+        expect(toggled, [1]);
+      });
+
+      testWidgets('left-click does not toggle absence', (tester) async {
+        final toggled = <int>[];
+        await _pump(
+            tester,
+            _buildSection(
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+              onToggleAbsent: toggled.add,
+            ));
+        await tester.tap(find.text('Bob'));
+        expect(toggled, isEmpty);
+      });
+
+      testWidgets('absent people are shown with a red tint', (tester) async {
+        await _pump(
+            tester,
+            _buildSection(
+              absentPeople: {'Bob'},
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+            ));
+        final absent = backgroundOf(tester, 'Bob')!;
+        final present = backgroundOf(tester, 'Carol')!;
+        expect(absent, isNot(present));
+        expect(absent.r - absent.g, greaterThan(present.r - present.g));
+        expect(absent.r - absent.b, greaterThan(present.r - present.b));
+      });
+
+      testWidgets('tapping an absent person does not select them',
+          (tester) async {
+        final selected = <int>[];
+        await _pump(
+            tester,
+            _buildSection(
+              absentPeople: {'Bob'},
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+              onPersonSelected: selected.add,
+            ));
+        await tester.tap(find.text('Bob'));
+        expect(selected, isEmpty);
+      });
+
+      testWidgets('enter does not select a focused absent person',
+          (tester) async {
+        final selected = <int>[];
+        await _pump(
+            tester,
+            _buildSection(
+              absentPeople: {'Alice'},
+              onAddPerson: () {},
+              onRemovePerson: (_) {},
+              onToggleAddPerson: () {},
+              onCancelAddPerson: () {},
+              onPasteParticipantList: () {},
+              onClearAllParticipants: () {},
+              onShuffleParticipants: () {},
+              onPersonSelected: selected.add,
+            ));
+        await tester.tap(find.text('Alice'));
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
         expect(selected, isEmpty);
       });
     });
