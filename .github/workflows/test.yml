@@ -52,7 +52,7 @@ jobs:
           cache: |
             flutter:pub-cache
             prek:cache
-      # TODO: Replace with `just prek` after just sdk is updated.
+      # TODO: Replace with `workshop run pre-commit ...` after just sdk is updated.
       # See: https://github.com/lucabello/just-workshop-sdk/issues/1
       - name: Run checks
         run: |
@@ -79,7 +79,7 @@ jobs:
         with:
           cache: |
             flutter:pub-cache
-      # TODO: Replace with `just test` after just sdk is updated.
+      # TODO: Replace with `workshop run test` after just sdk is updated.
       # See: https://github.com/lucabello/just-workshop-sdk/issues/1
       - name: Test
         run: workshop exec -- flutter test --coverage

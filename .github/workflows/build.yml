@@ -27,7 +27,7 @@ jobs:
         with:
           cache: |
             flutter:pub-cache
-      # TODO: Replace with `just build` after just sdk is updated.
+      # TODO: Replace with `workshop run build --release linux` after just sdk is updated.
       # See: https://github.com/lucabello/just-workshop-sdk/issues/1
       - name: Build
         run: workshop exec -- flutter build linux --release
