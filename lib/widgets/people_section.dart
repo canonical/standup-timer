@@ -18,6 +18,8 @@ class PeopleSection extends StatefulWidget {
   final Function(int)? onPersonSelected;
   final Function(int)? onMovePersonUp;
   final Function(int)? onMovePersonDown;
+  final Set<String> absentPeople;
+  final Function(int)? onToggleAbsent;
 
   const PeopleSection({
     super.key,
@@ -36,6 +38,8 @@ class PeopleSection extends StatefulWidget {
     this.onPersonSelected,
     this.onMovePersonUp,
     this.onMovePersonDown,
+    this.absentPeople = const {},
+    this.onToggleAbsent,
   });
 
   @override
@@ -43,10 +47,15 @@ class PeopleSection extends StatefulWidget {
 }
 
 class _PeopleSectionState extends State<PeopleSection> {
+  static const _absentTint = Color(0xFF7A1F26);
+
   final ScrollController _controller = ScrollController();
   final Map<int, GlobalKey> _keys = {};
   int? _focusedIndex;
   final FocusNode _listFocusNode = FocusNode();
+
+  bool _isAbsent(int index) =>
+      widget.absentPeople.contains(widget.people[index]);
 
   @override
   void dispose() {
@@ -146,7 +155,9 @@ class _PeopleSectionState extends State<PeopleSection> {
           return true;
         } else if (event.logicalKey == LogicalKeyboardKey.enter &&
             _focusedIndex != null) {
-          widget.onPersonSelected?.call(_focusedIndex!);
+          if (!_isAbsent(_focusedIndex!)) {
+            widget.onPersonSelected?.call(_focusedIndex!);
+          }
           return true;
         }
       }
@@ -273,7 +284,7 @@ class _PeopleSectionState extends State<PeopleSection> {
                 Flexible(
                   child: Tooltip(
                     message:
-                        'Click to focus, then use ↑↓ arrows to navigate, Shift+↑↓ to reorder, Shift+Backspace to remove',
+                        'Click to focus, then use ↑↓ arrows to navigate, Shift+↑↓ to reorder, Shift+Backspace to remove. Right-click a member to mark them absent or present',
                     child: Text(
                       'Team Members',
                       style: TextStyle(
@@ -407,6 +418,7 @@ class _PeopleSectionState extends State<PeopleSection> {
       itemBuilder: (context, index) {
         final isSelected = index == widget.currentPersonIndex;
         final isFocused = index == _focusedIndex;
+        final isAbsent = _isAbsent(index);
 
         Color itemBg;
         Color itemBorder;
@@ -428,36 +440,62 @@ class _PeopleSectionState extends State<PeopleSection> {
           itemBorder = Colors.transparent;
           itemText = theme.colorScheme.onPrimaryContainer;
         }
-        return Container(
-          key: _keyFor(index),
-          margin: const EdgeInsets.only(bottom: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: itemBg,
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: itemBorder),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _focusedIndex = index;
-                    });
-                    _listFocusNode.requestFocus();
-                    // Only select if it's not already the current speaker
-                    if (widget.onPersonSelected != null &&
-                        index != widget.currentPersonIndex) {
-                      widget.onPersonSelected!(index);
-                    }
-                  },
-                  behavior: HitTestBehavior.opaque,
-                  child: isFocused
-                      ? Tooltip(
-                          message:
-                              'Selected participant • Use ↑↓ to navigate, Shift+↑↓ to reorder, Shift+Backspace to remove',
-                          child: Container(
+
+        if (isAbsent) {
+          // Not in the meeting - subtle dark red tint over the row colour,
+          // keeping the focus/selection border
+          itemBg = Color.alphaBlend(
+            _absentTint.withValues(alpha: 0.2),
+            itemBg,
+          );
+          itemText = itemText.withValues(alpha: 0.6);
+        }
+
+        return GestureDetector(
+          onSecondaryTap: () => widget.onToggleAbsent?.call(index),
+          child: Container(
+            key: _keyFor(index),
+            margin: const EdgeInsets.only(bottom: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: itemBg,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: itemBorder),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _focusedIndex = index;
+                      });
+                      _listFocusNode.requestFocus();
+                      // Only select if it's not already the current speaker,
+                      // and never someone who is not in the meeting
+                      if (widget.onPersonSelected != null &&
+                          index != widget.currentPersonIndex &&
+                          !isAbsent) {
+                        widget.onPersonSelected!(index);
+                      }
+                    },
+                    behavior: HitTestBehavior.opaque,
+                    child: isFocused
+                        ? Tooltip(
+                            message:
+                                'Selected participant • Use ↑↓ to navigate, Shift+↑↓ to reorder, Shift+Backspace to remove, right-click to mark absent or present',
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 4),
+                              child: Text(
+                                widget.people[index],
+                                style: TextStyle(
+                                  color: itemText,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          )
+                        : Container(
                             padding: const EdgeInsets.symmetric(vertical: 4),
                             child: Text(
                               widget.people[index],
@@ -467,31 +505,21 @@ class _PeopleSectionState extends State<PeopleSection> {
                               ),
                             ),
                           ),
-                        )
-                      : Container(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: Text(
-                            widget.people[index],
-                            style: TextStyle(
-                              color: itemText,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
+                  ),
                 ),
-              ),
-              IconButton(
-                onPressed: () => widget.onRemovePerson(index),
-                icon: Icon(
-                  Icons.close,
-                  color: theme.colorScheme.onSurfaceVariant,
-                  size: 16,
+                IconButton(
+                  onPressed: () => widget.onRemovePerson(index),
+                  icon: Icon(
+                    Icons.close,
+                    color: theme.colorScheme.onSurfaceVariant,
+                    size: 16,
+                  ),
+                  style: IconButton.styleFrom(
+                    padding: const EdgeInsets.all(2),
+                  ),
                 ),
-                style: IconButton.styleFrom(
-                  padding: const EdgeInsets.all(2),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

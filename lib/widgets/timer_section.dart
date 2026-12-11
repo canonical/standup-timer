@@ -116,6 +116,9 @@ class _TimerSectionState extends State<TimerSection> {
             widget.currentPersonIndex >= widget.people.length &&
             !widget.isRunning &&
             !_showCelebration);
+    final currentSpeaker = widget.currentPersonIndex < widget.people.length
+        ? widget.people[widget.currentPersonIndex]
+        : null;
 
     return Stack(
       children: [
@@ -163,8 +166,11 @@ class _TimerSectionState extends State<TimerSection> {
                                   flex: 3,
                                   child: Center(
                                     child: CircularTimer(
+                                      // Keyed by speaker rather than position, so
+                                      // marking someone earlier in the list absent
+                                      // or present doesn't restart the countdown.
                                       key: ValueKey(
-                                          'circular_timer_${widget.currentPersonIndex}${widget.duration}'),
+                                          (currentSpeaker, widget.duration)),
                                       controller: widget.controller,
                                       duration: widget.duration,
                                       hasElapsedTime: widget.hasElapsedTime,

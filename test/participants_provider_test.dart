@@ -266,6 +266,129 @@ void main() {
       });
     });
 
+    group('absent people', () {
+      void setupFourPeople() {
+        for (final name in ['Alice', 'Bob', 'Carol', 'Dave']) {
+          notifier().addPerson(name);
+        }
+      }
+
+      test('toggleAbsent marks a person absent and present again', () {
+        setupFourPeople();
+        notifier().toggleAbsent(2);
+        expect(readState().absentPeople, {'Carol'});
+        expect(readState().activePeople, ['Alice', 'Bob', 'Dave']);
+
+        notifier().toggleAbsent(2);
+        expect(readState().absentPeople, isEmpty);
+        expect(readState().activePeople, ['Alice', 'Bob', 'Carol', 'Dave']);
+      });
+
+      test('nextPerson and previousPerson skip absent people', () {
+        setupFourPeople();
+        notifier().toggleAbsent(1);
+        notifier().toggleAbsent(2);
+
+        notifier().nextPerson();
+        expect(readState().currentPersonIndex, 3);
+        notifier().previousPerson();
+        expect(readState().currentPersonIndex, 0);
+      });
+
+      test('has no next person when only absent people follow', () {
+        setupFourPeople();
+        notifier().toggleAbsent(3);
+        notifier().setCurrentPersonIndex(2);
+        expect(readState().hasNextPerson, isFalse);
+        notifier().nextPerson();
+        expect(readState().currentPersonIndex, 2);
+      });
+
+      test('active person index ignores absent people', () {
+        setupFourPeople();
+        notifier().toggleAbsent(0);
+        notifier().toggleAbsent(1);
+        notifier().setCurrentPersonIndex(3);
+        expect(readState().activePersonIndex, 1);
+        expect(readState().hasPreviousPerson, isTrue);
+      });
+
+      test('setActivePersonIndex maps to the index in the full list', () {
+        setupFourPeople();
+        notifier().toggleAbsent(1);
+        notifier().setActivePersonIndex(1);
+        expect(readState().currentPersonIndex, 2);
+      });
+
+      test('marking the current person absent moves to the next present one',
+          () {
+        setupFourPeople();
+        notifier().toggleAbsent(1);
+        notifier().setCurrentPersonIndex(2);
+        notifier().toggleAbsent(2);
+        expect(readState().currentPersonIndex, 3);
+      });
+
+      test('marking the last current person absent moves back', () {
+        setupFourPeople();
+        notifier().setCurrentPersonIndex(3);
+        notifier().toggleAbsent(3);
+        expect(readState().currentPersonIndex, 2);
+      });
+
+      test('cannot select an absent person', () {
+        setupFourPeople();
+        notifier().toggleAbsent(2);
+        notifier().setCurrentPersonIndex(2);
+        expect(readState().currentPersonIndex, 0);
+      });
+
+      test('resetCurrentPerson goes to the first present person', () {
+        setupFourPeople();
+        notifier().setCurrentPersonIndex(3);
+        notifier().toggleAbsent(0);
+        notifier().resetCurrentPerson();
+        expect(readState().currentPersonIndex, 1);
+      });
+
+      test('marking everyone absent leaves no active people', () {
+        setupFourPeople();
+        for (var i = 0; i < 4; i++) {
+          notifier().toggleAbsent(i);
+        }
+        expect(readState().activePeople, isEmpty);
+
+        notifier().toggleAbsent(2);
+        expect(readState().currentPersonIndex, 2);
+        expect(readState().activePeople, ['Carol']);
+      });
+
+      test('removePerson forgets the absent mark', () {
+        setupFourPeople();
+        notifier().toggleAbsent(1);
+        notifier().removePerson(1);
+        expect(readState().absentPeople, isEmpty);
+
+        notifier().addPerson('Bob');
+        expect(readState().activePeople, contains('Bob'));
+      });
+
+      test('clearAllParticipants clears absent people', () {
+        setupFourPeople();
+        notifier().toggleAbsent(1);
+        notifier().clearAllParticipants();
+        expect(readState().absentPeople, isEmpty);
+      });
+
+      test('shuffleParticipants starts on a present person', () {
+        setupFourPeople();
+        notifier().toggleAbsent(0);
+        notifier().toggleAbsent(1);
+        notifier().shuffleParticipants();
+        expect(readState().isAbsent(readState().currentPersonIndex), isFalse);
+      });
+    });
+
     group('setShowAddPerson', () {
       test('sets to true', () {
         notifier().setShowAddPerson(true);

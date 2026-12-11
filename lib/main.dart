@@ -118,7 +118,7 @@ class _TimerPageState extends ConsumerState<TimerPage>
   void _removePerson(int index) {
     ref.read(participantsProvider.notifier).removePerson(index);
     final participantsState = ref.read(participantsProvider);
-    if (participantsState.people.isEmpty) {
+    if (participantsState.activePeople.isEmpty) {
       ref.read(timerProvider.notifier).resetTimer();
     }
   }
@@ -132,9 +132,23 @@ class _TimerPageState extends ConsumerState<TimerPage>
     ref.read(participantsProvider.notifier).shuffleParticipants();
   }
 
+  void _toggleAbsent(int index) {
+    final notifier = ref.read(participantsProvider.notifier);
+    final previousIndex = ref.read(participantsProvider).currentPersonIndex;
+    notifier.toggleAbsent(index);
+
+    final participantsState = ref.read(participantsProvider);
+    if (participantsState.activePeople.isEmpty) {
+      ref.read(timerProvider.notifier).resetTimer();
+    } else if (participantsState.currentPersonIndex != previousIndex) {
+      // The current speaker changed, so the next one starts a fresh turn
+      ref.read(timerProvider.notifier).restartTimer();
+    }
+  }
+
   void _previousPerson() {
     final participantsState = ref.read(participantsProvider);
-    if (participantsState.currentPersonIndex > 0) {
+    if (participantsState.hasPreviousPerson) {
       ref.read(participantsProvider.notifier).previousPerson();
       ref.read(timerProvider.notifier).restartTimer();
     }
@@ -142,8 +156,7 @@ class _TimerPageState extends ConsumerState<TimerPage>
 
   void _nextPerson() {
     final participantsState = ref.read(participantsProvider);
-    if (participantsState.currentPersonIndex <
-        participantsState.people.length - 1) {
+    if (participantsState.hasNextPerson) {
       ref.read(participantsProvider.notifier).nextPerson();
       ref.read(timerProvider.notifier).restartTimer();
     }
@@ -151,14 +164,14 @@ class _TimerPageState extends ConsumerState<TimerPage>
 
   void _toggleTimer() {
     final participantsState = ref.read(participantsProvider);
-    if (participantsState.people.isEmpty) return;
+    if (participantsState.activePeople.isEmpty) return;
 
     ref.read(timerProvider.notifier).toggleTimer();
   }
 
   void _resetTimer() {
     ref.read(timerProvider.notifier).resetTimer();
-    ref.read(participantsProvider.notifier).setCurrentPersonIndex(0);
+    ref.read(participantsProvider.notifier).resetCurrentPerson();
   }
 
   @override
@@ -170,6 +183,8 @@ class _TimerPageState extends ConsumerState<TimerPage>
           hasElapsedTime: s.currentTime != s.duration,
         )));
     final participantsState = ref.watch(participantsProvider);
+    final activePeople = participantsState.activePeople;
+    final activePersonIndex = participantsState.activePersonIndex;
 
     return Focus(
       autofocus: true,
@@ -187,17 +202,10 @@ class _TimerPageState extends ConsumerState<TimerPage>
             _pasteParticipantList();
             return KeyEventResult.handled;
           } else if (event.logicalKey == LogicalKeyboardKey.arrowLeft) {
-            final participantsState = ref.read(participantsProvider);
-            if (participantsState.currentPersonIndex > 0) {
-              _previousPerson();
-            }
+            _previousPerson();
             return KeyEventResult.handled;
           } else if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
-            final participantsState = ref.read(participantsProvider);
-            if (participantsState.currentPersonIndex <
-                participantsState.people.length - 1) {
-              _nextPerson();
-            }
+            _nextPerson();
             return KeyEventResult.handled;
           } else if (event.logicalKey == LogicalKeyboardKey.escape) {
             _resetTimer();
@@ -230,9 +238,8 @@ class _TimerPageState extends ConsumerState<TimerPage>
                               controller: timerState.controller,
                               duration: timerState.duration,
                               isRunning: timerState.isRunning,
-                              currentPersonIndex:
-                                  participantsState.currentPersonIndex,
-                              people: participantsState.people,
+                              currentPersonIndex: activePersonIndex,
+                              people: activePeople,
                               hasElapsedTime: timerState.hasElapsedTime,
                               showTeamMembersHeader: isNarrow && !showPeople,
                               onToggleTimer: _toggleTimer,
@@ -242,7 +249,7 @@ class _TimerPageState extends ConsumerState<TimerPage>
                               onPersonSelected: (index) {
                                 ref
                                     .read(participantsProvider.notifier)
-                                    .setCurrentPersonIndex(index);
+                                    .setActivePersonIndex(index);
                                 ref.read(timerProvider.notifier).restartTimer();
                               },
                               onTimerComplete: () {
@@ -251,8 +258,7 @@ class _TimerPageState extends ConsumerState<TimerPage>
                                   if (mounted) {
                                     final currentParticipants =
                                         ref.read(participantsProvider);
-                                    if (currentParticipants.currentPersonIndex <
-                                        currentParticipants.people.length - 1) {
+                                    if (currentParticipants.hasNextPerson) {
                                       ref
                                           .read(participantsProvider.notifier)
                                           .nextPerson();
@@ -333,15 +339,18 @@ class _TimerPageState extends ConsumerState<TimerPage>
                                           .read(participantsProvider.notifier)
                                           .movePersonDown(index);
                                     },
+                                    absentPeople:
+                                        participantsState.absentPeople,
+                                    onToggleAbsent: _toggleAbsent,
                                   ),
                                 ),
                                 const SizedBox(height: 8),
-                                SessionInfo(people: participantsState.people),
+                                SessionInfo(people: activePeople),
                               ],
                             ),
                           ),
                         ] else
-                          SessionInfo(people: participantsState.people),
+                          SessionInfo(people: activePeople),
                       ],
                     )
                   : Row(
@@ -404,10 +413,13 @@ class _TimerPageState extends ConsumerState<TimerPage>
                                           .read(participantsProvider.notifier)
                                           .movePersonDown(index);
                                     },
+                                    absentPeople:
+                                        participantsState.absentPeople,
+                                    onToggleAbsent: _toggleAbsent,
                                   ),
                                 ),
                                 const SizedBox(height: 16),
-                                SessionInfo(people: participantsState.people),
+                                SessionInfo(people: activePeople),
                               ],
                             ),
                           ),
@@ -415,8 +427,7 @@ class _TimerPageState extends ConsumerState<TimerPage>
                         ] else ...[
                           SizedBox(
                             width: 320,
-                            child:
-                                SessionInfo(people: participantsState.people),
+                            child: SessionInfo(people: activePeople),
                           ),
                           const SizedBox(width: 24),
                         ],
@@ -427,9 +438,8 @@ class _TimerPageState extends ConsumerState<TimerPage>
                             controller: timerState.controller,
                             duration: timerState.duration,
                             isRunning: timerState.isRunning,
-                            currentPersonIndex:
-                                participantsState.currentPersonIndex,
-                            people: participantsState.people,
+                            currentPersonIndex: activePersonIndex,
+                            people: activePeople,
                             hasElapsedTime: timerState.hasElapsedTime,
                             showTeamMembersHeader: !showPeople,
                             onToggleTimer: _toggleTimer,
@@ -439,14 +449,13 @@ class _TimerPageState extends ConsumerState<TimerPage>
                             onPersonSelected: (index) {
                               ref
                                   .read(participantsProvider.notifier)
-                                  .setCurrentPersonIndex(index);
+                                  .setActivePersonIndex(index);
                               ref.read(timerProvider.notifier).restartTimer();
                             },
                             onTimerComplete: () {
                               final currentParticipants =
                                   ref.read(participantsProvider);
-                              if (currentParticipants.currentPersonIndex <
-                                  currentParticipants.people.length - 1) {
+                              if (currentParticipants.hasNextPerson) {
                                 ref
                                     .read(participantsProvider.notifier)
                                     .nextPerson();
