@@ -49,7 +49,8 @@ class ConfigService {
     // Top-level token acts as a default for all GitHub entries that don't
     // specify their own token.
     final defaultGitHubToken = doc['github_token'] as String?;
-    dev.log('[config] github_token present: ${defaultGitHubToken != null}', name: 'ci');
+    dev.log('[config] github_token present: ${defaultGitHubToken != null}',
+        name: 'ci');
     dev.log('[config] loaded ${rawList.length} workflow(s)', name: 'ci');
 
     return rawList.map<CiProvider>((entry) {

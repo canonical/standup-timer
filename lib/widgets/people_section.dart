@@ -78,11 +78,15 @@ class _PeopleSectionState extends State<PeopleSection> {
 
   bool _handleKeyEvent(KeyEvent event) {
     if (event is KeyDownEvent && widget.people.isNotEmpty) {
-      final isShiftPressed = HardwareKeyboard.instance.logicalKeysPressed.contains(LogicalKeyboardKey.shiftLeft) ||
-                           HardwareKeyboard.instance.logicalKeysPressed.contains(LogicalKeyboardKey.shiftRight);
-      
+      final isShiftPressed = HardwareKeyboard.instance.logicalKeysPressed
+              .contains(LogicalKeyboardKey.shiftLeft) ||
+          HardwareKeyboard.instance.logicalKeysPressed
+              .contains(LogicalKeyboardKey.shiftRight);
+
       if (isShiftPressed) {
-        if (event.logicalKey == LogicalKeyboardKey.arrowUp && _focusedIndex != null && _focusedIndex! > 0) {
+        if (event.logicalKey == LogicalKeyboardKey.arrowUp &&
+            _focusedIndex != null &&
+            _focusedIndex! > 0) {
           final oldIndex = _focusedIndex!;
           widget.onMovePersonUp?.call(oldIndex);
           // Move focus with the item
@@ -90,7 +94,9 @@ class _PeopleSectionState extends State<PeopleSection> {
             _focusedIndex = oldIndex - 1;
           });
           return true;
-        } else if (event.logicalKey == LogicalKeyboardKey.arrowDown && _focusedIndex != null && _focusedIndex! < widget.people.length - 1) {
+        } else if (event.logicalKey == LogicalKeyboardKey.arrowDown &&
+            _focusedIndex != null &&
+            _focusedIndex! < widget.people.length - 1) {
           final oldIndex = _focusedIndex!;
           widget.onMovePersonDown?.call(oldIndex);
           // Move focus with the item
@@ -98,7 +104,8 @@ class _PeopleSectionState extends State<PeopleSection> {
             _focusedIndex = oldIndex + 1;
           });
           return true;
-        } else if (event.logicalKey == LogicalKeyboardKey.backspace && _focusedIndex != null) {
+        } else if (event.logicalKey == LogicalKeyboardKey.backspace &&
+            _focusedIndex != null) {
           final indexToRemove = _focusedIndex!;
           widget.onRemovePerson(indexToRemove);
           // Adjust focus after removal
@@ -133,11 +140,12 @@ class _PeopleSectionState extends State<PeopleSection> {
             } else if (_focusedIndex! < widget.people.length - 1) {
               final currentFocusedIndex = _focusedIndex! + 1;
               _scrollTo(currentFocusedIndex, _focusedIndex!);
-              _focusedIndex =currentFocusedIndex;
+              _focusedIndex = currentFocusedIndex;
             }
           });
           return true;
-        } else if (event.logicalKey == LogicalKeyboardKey.enter && _focusedIndex != null) {
+        } else if (event.logicalKey == LogicalKeyboardKey.enter &&
+            _focusedIndex != null) {
           widget.onPersonSelected?.call(_focusedIndex!);
           return true;
         }
@@ -167,12 +175,11 @@ class _PeopleSectionState extends State<PeopleSection> {
     // For item that is far away from viewport
     if (!_controller.hasClients) return;
     final position = _controller.position;
-    final estimate =
-        (index / widget.people.length) * position.maxScrollExtent;
+    final estimate = (index / widget.people.length) * position.maxScrollExtent;
     await _controller.animateTo(
       estimate.clamp(0.0, position.maxScrollExtent),
       duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
+      curve: Curves.easeOut,
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -199,7 +206,9 @@ class _PeopleSectionState extends State<PeopleSection> {
 
     return Focus(
       focusNode: _listFocusNode,
-      onKeyEvent: (node, event) => _handleKeyEvent(event) ? KeyEventResult.handled : KeyEventResult.ignored,
+      onKeyEvent: (node, event) => _handleKeyEvent(event)
+          ? KeyEventResult.handled
+          : KeyEventResult.ignored,
       child: GestureDetector(
         onTap: () => _listFocusNode.requestFocus(),
         child: Container(
@@ -226,7 +235,8 @@ class _PeopleSectionState extends State<PeopleSection> {
                       Expanded(
                         child: widget.people.isEmpty
                             ? _buildEmptyState(context)
-                            : _buildPeopleList(context, textPrimary, textSecondary),
+                            : _buildPeopleList(
+                                context, textPrimary, textSecondary),
                       ),
                     ],
                   ),
@@ -239,9 +249,10 @@ class _PeopleSectionState extends State<PeopleSection> {
     );
   }
 
-  Widget _buildHeader(BuildContext context, Color textPrimary, Color textSecondary, Color borderColor) {
+  Widget _buildHeader(BuildContext context, Color textPrimary,
+      Color textSecondary, Color borderColor) {
     final theme = Theme.of(context);
-    
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -261,7 +272,8 @@ class _PeopleSectionState extends State<PeopleSection> {
                 const SizedBox(width: 8),
                 Flexible(
                   child: Tooltip(
-                    message: 'Click to focus, then use ↑↓ arrows to navigate, Shift+↑↓ to reorder, Shift+Backspace to remove',
+                    message:
+                        'Click to focus, then use ↑↓ arrows to navigate, Shift+↑↓ to reorder, Shift+Backspace to remove',
                     child: Text(
                       'Team Members',
                       style: TextStyle(
@@ -275,89 +287,91 @@ class _PeopleSectionState extends State<PeopleSection> {
                 ),
                 const SizedBox(width: 8),
                 PopupMenuButton<String>(
-                onSelected: (value) {
-                  if (value == 'clear') {
-                    widget.onClearAllParticipants();
-                  } else if (value == 'shuffle') {
-                    widget.onShuffleParticipants();
-                  }
-                },
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    value: 'clear',
-                    enabled: widget.people.isNotEmpty,
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.clear_all,
-                          size: 16,
-                          color: widget.people.isNotEmpty 
-                              ? theme.colorScheme.onSurface
-                              : theme.colorScheme.outline,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Clear all',
-                          style: TextStyle(
-                            color: widget.people.isNotEmpty 
+                  onSelected: (value) {
+                    if (value == 'clear') {
+                      widget.onClearAllParticipants();
+                    } else if (value == 'shuffle') {
+                      widget.onShuffleParticipants();
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: 'clear',
+                      enabled: widget.people.isNotEmpty,
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.clear_all,
+                            size: 16,
+                            color: widget.people.isNotEmpty
                                 ? theme.colorScheme.onSurface
                                 : theme.colorScheme.outline,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 8),
+                          Text(
+                            'Clear all',
+                            style: TextStyle(
+                              color: widget.people.isNotEmpty
+                                  ? theme.colorScheme.onSurface
+                                  : theme.colorScheme.outline,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  PopupMenuItem(
-                    value: 'shuffle',
-                    enabled: widget.people.length > 1,
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.shuffle,
-                          size: 16,
-                          color: widget.people.length > 1 
-                              ? theme.colorScheme.onSurface
-                              : theme.colorScheme.outline,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Shuffle order',
-                          style: TextStyle(
-                            color: widget.people.length > 1 
+                    PopupMenuItem(
+                      value: 'shuffle',
+                      enabled: widget.people.length > 1,
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.shuffle,
+                            size: 16,
+                            color: widget.people.length > 1
                                 ? theme.colorScheme.onSurface
                                 : theme.colorScheme.outline,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 8),
+                          Text(
+                            'Shuffle order',
+                            style: TextStyle(
+                              color: widget.people.length > 1
+                                  ? theme.colorScheme.onSurface
+                                  : theme.colorScheme.outline,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                  ],
+                  icon: Icon(
+                    Icons.more_vert,
+                    size: 16,
+                    color: textSecondary,
                   ),
-                ],
-                icon: Icon(
-                  Icons.more_vert,
-                  size: 16,
-                  color: textSecondary,
+                  style: IconButton.styleFrom(
+                    padding: const EdgeInsets.all(6),
+                  ),
+                  tooltip: 'Team options',
                 ),
-                style: IconButton.styleFrom(
-                  padding: const EdgeInsets.all(6),
-                ),
-                tooltip: 'Team options',
-              ),
               ],
             ),
           ),
           Row(
             children: [
               IconButton(
-                onPressed: widget.hasValidClipboardContent ? widget.onPasteParticipantList : null,
+                onPressed: widget.hasValidClipboardContent
+                    ? widget.onPasteParticipantList
+                    : null,
                 style: IconButton.styleFrom(
-                  backgroundColor: widget.hasValidClipboardContent 
+                  backgroundColor: widget.hasValidClipboardContent
                       ? theme.colorScheme.secondaryContainer
                       : theme.colorScheme.surfaceContainerHighest,
                   padding: const EdgeInsets.all(6),
                 ),
                 icon: Icon(
                   Icons.content_paste,
-                  color: widget.hasValidClipboardContent 
+                  color: widget.hasValidClipboardContent
                       ? theme.colorScheme.onSecondaryContainer
                       : theme.colorScheme.outline,
                   size: 16,
@@ -383,20 +397,21 @@ class _PeopleSectionState extends State<PeopleSection> {
     );
   }
 
-  Widget _buildPeopleList(BuildContext context, Color textPrimary, Color textSecondary) {
+  Widget _buildPeopleList(
+      BuildContext context, Color textPrimary, Color textSecondary) {
     final theme = Theme.of(context);
-    
+
     return ListView.builder(
       controller: _controller,
       itemCount: widget.people.length,
       itemBuilder: (context, index) {
         final isSelected = index == widget.currentPersonIndex;
         final isFocused = index == _focusedIndex;
-        
+
         Color itemBg;
         Color itemBorder;
         Color itemText;
-        
+
         if (isSelected) {
           // Current speaker - matches original implementation
           itemBg = theme.colorScheme.surfaceContainerHighest;
@@ -432,14 +447,16 @@ class _PeopleSectionState extends State<PeopleSection> {
                     });
                     _listFocusNode.requestFocus();
                     // Only select if it's not already the current speaker
-                    if (widget.onPersonSelected != null && index != widget.currentPersonIndex) {
+                    if (widget.onPersonSelected != null &&
+                        index != widget.currentPersonIndex) {
                       widget.onPersonSelected!(index);
                     }
                   },
                   behavior: HitTestBehavior.opaque,
                   child: isFocused
                       ? Tooltip(
-                          message: 'Selected participant • Use ↑↓ to navigate, Shift+↑↓ to reorder, Shift+Backspace to remove',
+                          message:
+                              'Selected participant • Use ↑↓ to navigate, Shift+↑↓ to reorder, Shift+Backspace to remove',
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 4),
                             child: Text(

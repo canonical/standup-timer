@@ -1,0 +1,42 @@
+name: Task
+description: Track a task
+type: task
+body:
+  - type: checkboxes
+    id: check-existing-issues
+    attributes:
+      label: Check existing issues
+      options:
+        - label: I've verified that this request isn't described by any existing issues.
+          required: true
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective & Context
+      description: What needs to be done and why.
+    validations:
+      required: true
+  - type: textarea
+    id: issues
+    attributes:
+      label: Issues
+      description: Any related issues or blockers.
+    validations:
+      required: false
+  - type: textarea
+    id: checklist
+    attributes:
+      label: Action items
+      description: Break down the execution steps.
+      placeholder: |
+        - [ ] Step 1
+        - [ ] Step 2
+    validations:
+      required: true
+  - type: textarea
+    id: definition-of-done
+    attributes:
+      label: Definition of Done
+      description: How will we verify this task is complete?
+    validations:
+      required: true

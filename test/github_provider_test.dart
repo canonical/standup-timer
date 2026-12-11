@@ -39,8 +39,9 @@ void main() {
     group('status mapping', () {
       test('completed/success → success', () async {
         final p = _provider(
-          client: MockClient((_) async =>
-              _json({'workflow_runs': [_run(conclusion: 'success')]})),
+          client: MockClient((_) async => _json({
+                'workflow_runs': [_run(conclusion: 'success')]
+              })),
         );
         final run = await p.fetchLatestRun();
         expect(run.status, 'success');
@@ -48,16 +49,18 @@ void main() {
 
       test('completed/failure → failure', () async {
         final p = _provider(
-          client: MockClient((_) async =>
-              _json({'workflow_runs': [_run(conclusion: 'failure')]})),
+          client: MockClient((_) async => _json({
+                'workflow_runs': [_run(conclusion: 'failure')]
+              })),
         );
         expect((await p.fetchLatestRun()).status, 'failure');
       });
 
       test('completed/cancelled → cancelled', () async {
         final p = _provider(
-          client: MockClient((_) async =>
-              _json({'workflow_runs': [_run(conclusion: 'cancelled')]})),
+          client: MockClient((_) async => _json({
+                'workflow_runs': [_run(conclusion: 'cancelled')]
+              })),
         );
         expect((await p.fetchLatestRun()).status, 'cancelled');
       });
@@ -65,9 +68,7 @@ void main() {
       test('in_progress (not completed) → in_progress', () async {
         final p = _provider(
           client: MockClient((_) async => _json({
-                'workflow_runs': [
-                  _run(status: 'in_progress', conclusion: null)
-                ]
+                'workflow_runs': [_run(status: 'in_progress', conclusion: null)]
               })),
         );
         expect((await p.fetchLatestRun()).status, 'in_progress');
@@ -84,8 +85,8 @@ void main() {
 
       test('empty runs list → unknown', () async {
         final p = _provider(
-          client: MockClient(
-              (_) async => _json({'workflow_runs': <dynamic>[]})),
+          client:
+              MockClient((_) async => _json({'workflow_runs': <dynamic>[]})),
         );
         expect((await p.fetchLatestRun()).status, 'unknown');
       });
@@ -117,8 +118,9 @@ void main() {
         final data = Map<String, dynamic>.from(runData);
         data.remove('updated_at');
         final p = _provider(
-          client: MockClient(
-              (_) async => _json({'workflow_runs': [data]})),
+          client: MockClient((_) async => _json({
+                'workflow_runs': [data]
+              })),
         );
         expect((await p.fetchLatestRun()).updatedAt, isNull);
       });
@@ -158,7 +160,9 @@ void main() {
           token: 'ghp_secret',
           client: MockClient((req) async {
             captured = req;
-            return _json({'workflow_runs': [_run()]});
+            return _json({
+              'workflow_runs': [_run()]
+            });
           }),
         );
         await p.fetchLatestRun();
@@ -170,7 +174,9 @@ void main() {
         final p = _provider(
           client: MockClient((req) async {
             captured = req;
-            return _json({'workflow_runs': [_run()]});
+            return _json({
+              'workflow_runs': [_run()]
+            });
           }),
         );
         await p.fetchLatestRun();
@@ -182,14 +188,14 @@ void main() {
         final p = _provider(
           client: MockClient((req) async {
             captured = req;
-            return _json({'workflow_runs': [_run()]});
+            return _json({
+              'workflow_runs': [_run()]
+            });
           }),
         );
         await p.fetchLatestRun();
-        expect(captured!.headers['Accept'],
-            'application/vnd.github+json');
-        expect(
-            captured!.headers['X-GitHub-Api-Version'], '2022-11-28');
+        expect(captured!.headers['Accept'], 'application/vnd.github+json');
+        expect(captured!.headers['X-GitHub-Api-Version'], '2022-11-28');
       });
     });
 
@@ -199,7 +205,9 @@ void main() {
         final p = _provider(
           client: MockClient((req) async {
             requestedUrl = req.url;
-            return _json({'workflow_runs': [_run()]});
+            return _json({
+              'workflow_runs': [_run()]
+            });
           }),
         );
         await p.fetchLatestRun();

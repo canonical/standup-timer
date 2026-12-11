@@ -10,7 +10,7 @@ This is a Flutter desktop application for managing stand-up meetings. It's a tim
 
 - **Main App Structure**: Single-page Flutter app with two main views - setup/ready state and active timer state
 - **State Management**: Uses basic Flutter StatefulWidget, no external state management
-- **UI Components**: 
+- **UI Components**:
   - Left sidebar: Toggleable name selection buttons
   - Main area: Circular countdown timer with controls
   - Uses Yaru theme components for native Ubuntu look

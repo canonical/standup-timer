@@ -100,10 +100,11 @@ void main() {
   });
 
   group('TimerSection header', () {
-    testWidgets('shows "Daily Standup" title in pre-start state', (tester) async {
+    testWidgets('shows "Daily Standup" title in pre-start state',
+        (tester) async {
       await tester.binding.setSurfaceSize(const Size(1200, 800));
-      await tester.pumpWidget(
-          _wrap(_section(people: ['Alice', 'Bob', 'Carol'])));
+      await tester
+          .pumpWidget(_wrap(_section(people: ['Alice', 'Bob', 'Carol'])));
       await tester.pump();
       expect(find.text('Daily Standup'), findsOneWidget);
       expect(find.text('Alice'), findsNothing);
@@ -111,13 +112,14 @@ void main() {
 
     testWidgets('shows participant count in pre-start state', (tester) async {
       await tester.binding.setSurfaceSize(const Size(1200, 800));
-      await tester.pumpWidget(
-          _wrap(_section(people: ['Alice', 'Bob', 'Carol'])));
+      await tester
+          .pumpWidget(_wrap(_section(people: ['Alice', 'Bob', 'Carol'])));
       await tester.pump();
       expect(find.text('3 participants'), findsOneWidget);
     });
 
-    testWidgets('shows current person name while timer is running', (tester) async {
+    testWidgets('shows current person name while timer is running',
+        (tester) async {
       await tester.binding.setSurfaceSize(const Size(1200, 800));
       await tester.pumpWidget(_wrap(_section(
         people: ['Alice', 'Bob'],
@@ -131,8 +133,9 @@ void main() {
   });
 
   group('Timer section', () {
-    testWidgets('shows Start Timer then Pause when widget rebuild with different isRunning value', 
-      (tester) async {
+    testWidgets(
+        'shows Start Timer then Pause when widget rebuild with different isRunning value',
+        (tester) async {
       await tester.binding.setSurfaceSize(const Size(1200, 800));
       await tester.pumpWidget(_wrap(_section(
         people: ['Alice', 'Bob'],
@@ -149,7 +152,7 @@ void main() {
     });
 
     testWidgets('''
-      show Pause, Start Timer, then Pause again 
+      show Pause, Start Timer, then Pause again
       when widget rebuild with few different isRunning value
       and different hasElapsedTime value
       ''', (tester) async {
@@ -178,7 +181,7 @@ void main() {
     });
 
     testWidgets('''
-      shows Pause when timer is running and 
+      shows Pause when timer is running and
       no change if widget rebuild with the same isRunning value
       and different hasElapsedTime value
       ''', (tester) async {
@@ -195,6 +198,236 @@ void main() {
         hasElapsedTime: true,
       )));
       expect(find.text('Pause'), findsOneWidget);
+    });
+  });
+
+  group('TimerSection pre-start view toggle', () {
+    testWidgets('shows ComicScreen by type when in initial state',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1200, 800));
+      await tester.pumpWidget(_wrap(_section()));
+      await tester.pumpAndSettle();
+
+      // ComicScreen should be in the widget tree (even if fetching fails)
+      expect(find.byType(ComicScreen), findsOneWidget);
+      expect(find.byType(DashboardScreen), findsNothing);
+    });
+
+    testWidgets('shows ComicScreen when all done and past last person',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1200, 800));
+
+      // When currentPersonIndex >= people.length, showComic is true
+      // (pre-start view defaults to comic)
+      await tester.pumpWidget(_wrap(_section(
+        people: ['Alice', 'Bob'],
+        currentPersonIndex: 2, // past the last person
+        isRunning: false,
+        hasElapsedTime: false,
+      )));
+      await tester.pumpAndSettle();
+
+      // showComic is true, _preStartView defaults to comic → ComicScreen
+      expect(find.byType(ComicScreen), findsOneWidget);
+      expect(find.byType(DashboardScreen), findsNothing);
+    });
+
+    testWidgets(
+        'resets preStartView to comic when timer returns to initial state',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1200, 800));
+
+      // Start with timer running (non-initial)
+      await tester.pumpWidget(_wrap(_section(
+        people: ['Alice'],
+        isRunning: true,
+        hasElapsedTime: true,
+      )));
+      await tester.pumpAndSettle();
+
+      // Switch back to initial state - should show comic again
+      await tester.pumpWidget(_wrap(_section(
+        people: ['Alice'],
+        isRunning: false,
+        hasElapsedTime: false,
+      )));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ComicScreen), findsOneWidget);
+    });
+  });
+
+  group('TimerSection controls', () {
+    testWidgets('shows previous and next navigation buttons', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1200, 800));
+      await tester.pumpWidget(_wrap(_section(
+        people: ['Alice', 'Bob'],
+        isRunning: true,
+        hasElapsedTime: true,
+      )));
+      await tester.pumpAndSettle();
+      expect(find.text('Previous'), findsOneWidget);
+      expect(find.text('Next'), findsOneWidget);
+    });
+
+    testWidgets('calls onPreviousPerson when previous button tapped',
+        (tester) async {
+      var called = false;
+      await tester.binding.setSurfaceSize(const Size(1200, 800));
+      await tester.pumpWidget(_wrap(TimerSection(
+        controller: CountDownController(),
+        duration: 120,
+        isRunning: true,
+        currentPersonIndex: 1,
+        people: ['Alice', 'Bob'],
+        hasElapsedTime: true,
+        onToggleTimer: () {},
+        onResetTimer: () {},
+        onPreviousPerson: () => called = true,
+        onNextPerson: () {},
+        onPersonSelected: (_) {},
+        onTimerComplete: () {},
+      )));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Previous'));
+      expect(called, isTrue);
+    });
+
+    testWidgets('calls onNextPerson when next button tapped', (tester) async {
+      var called = false;
+      await tester.binding.setSurfaceSize(const Size(1200, 800));
+      await tester.pumpWidget(_wrap(TimerSection(
+        controller: CountDownController(),
+        duration: 120,
+        isRunning: true,
+        currentPersonIndex: 0,
+        people: ['Alice', 'Bob'],
+        hasElapsedTime: true,
+        onToggleTimer: () {},
+        onResetTimer: () {},
+        onPreviousPerson: () {},
+        onNextPerson: () => called = true,
+        onPersonSelected: (_) {},
+        onTimerComplete: () {},
+      )));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      expect(called, isTrue);
+    });
+
+    testWidgets('calls onToggleTimer when pause/start button tapped',
+        (tester) async {
+      var toggled = false;
+      await tester.binding.setSurfaceSize(const Size(1200, 800));
+      await tester.pumpWidget(_wrap(TimerSection(
+        controller: CountDownController(),
+        duration: 120,
+        isRunning: true,
+        currentPersonIndex: 0,
+        people: ['Alice', 'Bob'],
+        hasElapsedTime: true,
+        onToggleTimer: () => toggled = true,
+        onResetTimer: () {},
+        onPreviousPerson: () {},
+        onNextPerson: () {},
+        onPersonSelected: (_) {},
+        onTimerComplete: () {},
+      )));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pause'));
+      expect(toggled, isTrue);
+    });
+
+    testWidgets('calls onResetTimer when reset button tapped', (tester) async {
+      var reset = false;
+      await tester.binding.setSurfaceSize(const Size(1200, 800));
+      await tester.pumpWidget(_wrap(TimerSection(
+        controller: CountDownController(),
+        duration: 120,
+        isRunning: true,
+        currentPersonIndex: 0,
+        people: ['Alice', 'Bob'],
+        hasElapsedTime: true,
+        onToggleTimer: () {},
+        onResetTimer: () => reset = true,
+        onPreviousPerson: () {},
+        onNextPerson: () {},
+        onPersonSelected: (_) {},
+        onTimerComplete: () {},
+      )));
+      await tester.pumpAndSettle();
+      // The reset button shows "Reset" text with a refresh icon
+      expect(find.text('Reset'), findsOneWidget);
+      await tester.tap(find.text('Reset'));
+      expect(reset, isTrue);
+    });
+
+    testWidgets('toggle button shows Start when paused', (tester) async {
+      var toggled = false;
+      await tester.binding.setSurfaceSize(const Size(1200, 800));
+      await tester.pumpWidget(_wrap(TimerSection(
+        controller: CountDownController(),
+        duration: 120,
+        isRunning: false,
+        currentPersonIndex: 0,
+        people: ['Alice', 'Bob'],
+        hasElapsedTime: true,
+        onToggleTimer: () => toggled = true,
+        onResetTimer: () {},
+        onPreviousPerson: () {},
+        onNextPerson: () {},
+        onPersonSelected: (_) {},
+        onTimerComplete: () {},
+      )));
+      await tester.pumpAndSettle();
+      expect(find.text('Start Timer'), findsOneWidget);
+      await tester.tap(find.text('Start Timer'));
+      expect(toggled, isTrue);
+    });
+  });
+
+  group('TimerSection when running', () {
+    testWidgets('shows the current person name as header', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1200, 800));
+      await tester.pumpWidget(_wrap(TimerSection(
+        controller: CountDownController(),
+        duration: 120,
+        isRunning: true,
+        currentPersonIndex: 0,
+        people: ['Alice', 'Bob', 'Carol'],
+        hasElapsedTime: true,
+        showTeamMembersHeader: false,
+        onToggleTimer: () {},
+        onResetTimer: () {},
+        onPreviousPerson: () {},
+        onNextPerson: () {},
+        onPersonSelected: (_) {},
+        onTimerComplete: () {},
+      )));
+      await tester.pumpAndSettle();
+      expect(find.text('Alice'), findsOneWidget);
+    });
+
+    testWidgets('TimerSection builds without errors with no participants',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1200, 800));
+      // With no people and timer in initial state, it shows ComicScreen
+      await tester.pumpWidget(_wrap(TimerSection(
+        controller: CountDownController(),
+        duration: 120,
+        isRunning: false,
+        currentPersonIndex: 0,
+        people: const [],
+        hasElapsedTime: false,
+        onToggleTimer: () {},
+        onResetTimer: () {},
+        onPreviousPerson: () {},
+        onNextPerson: () {},
+        onPersonSelected: (_) {},
+        onTimerComplete: () {},
+      )));
+      await tester.pumpAndSettle();
+      expect(find.byType(ComicScreen), findsOneWidget);
     });
   });
 }

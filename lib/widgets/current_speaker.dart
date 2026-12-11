@@ -19,7 +19,7 @@ class CurrentSpeaker extends StatelessWidget {
     final theme = Theme.of(context);
     final textPrimary = theme.colorScheme.onSurface;
     final textSecondary = theme.colorScheme.onSurfaceVariant;
-    
+
     final screenWidth = MediaQuery.sizeOf(context).width;
     final isNarrow = screenWidth < 800;
 

@@ -41,40 +41,35 @@ void main() {
     group('status mapping', () {
       test('SUCCESS → success', () async {
         final p = _provider(
-          client: MockClient(
-              (_) async => _json(_build(result: 'SUCCESS'))),
+          client: MockClient((_) async => _json(_build(result: 'SUCCESS'))),
         );
         expect((await p.fetchLatestRun()).status, 'success');
       });
 
       test('FAILURE → failure', () async {
         final p = _provider(
-          client: MockClient(
-              (_) async => _json(_build(result: 'FAILURE'))),
+          client: MockClient((_) async => _json(_build(result: 'FAILURE'))),
         );
         expect((await p.fetchLatestRun()).status, 'failure');
       });
 
       test('ABORTED → cancelled', () async {
         final p = _provider(
-          client: MockClient(
-              (_) async => _json(_build(result: 'ABORTED'))),
+          client: MockClient((_) async => _json(_build(result: 'ABORTED'))),
         );
         expect((await p.fetchLatestRun()).status, 'cancelled');
       });
 
       test('UNSTABLE → failure', () async {
         final p = _provider(
-          client: MockClient(
-              (_) async => _json(_build(result: 'UNSTABLE'))),
+          client: MockClient((_) async => _json(_build(result: 'UNSTABLE'))),
         );
         expect((await p.fetchLatestRun()).status, 'failure');
       });
 
       test('null result → unknown', () async {
         final p = _provider(
-          client: MockClient(
-              (_) async => _json(_build(result: null))),
+          client: MockClient((_) async => _json(_build(result: null))),
         );
         expect((await p.fetchLatestRun()).status, 'unknown');
       });
@@ -98,20 +93,20 @@ void main() {
         );
         final run = await p.fetchLatestRun();
         expect(run.label, 'Test Job');
-        expect(run.updatedAt,
-            DateTime.fromMillisecondsSinceEpoch(1705312800000));
+        expect(
+            run.updatedAt, DateTime.fromMillisecondsSinceEpoch(1705312800000));
         expect(run.runUrl, 'https://jenkins.example.com/job/my-job/42/');
       });
 
       test('null timestamp leaves updatedAt null', () async {
         final p = _provider(
-          client: MockClient(
-              (_) async => _json(_build(timestamp: null))),
+          client: MockClient((_) async => _json(_build(timestamp: null))),
         );
         expect((await p.fetchLatestRun()).updatedAt, isNull);
       });
 
-      test('branch is always null (Jenkins has no branch concept here)', () async {
+      test('branch is always null (Jenkins has no branch concept here)',
+          () async {
         final p = _provider(
           client: MockClient((_) async => _json(_build())),
         );
@@ -122,8 +117,7 @@ void main() {
     group('HTTP errors', () {
       test('HTTP 500 → status error with fetchError', () async {
         final p = _provider(
-          client: MockClient(
-              (_) async => http.Response('Server Error', 500)),
+          client: MockClient((_) async => http.Response('Server Error', 500)),
         );
         final run = await p.fetchLatestRun();
         expect(run.status, 'error');
@@ -139,7 +133,8 @@ void main() {
 
       test('network exception → status error with message', () async {
         final p = _provider(
-          client: MockClient((_) async => throw Exception('connection refused')),
+          client:
+              MockClient((_) async => throw Exception('connection refused')),
         );
         final run = await p.fetchLatestRun();
         expect(run.status, 'error');
@@ -188,8 +183,7 @@ void main() {
           }),
         );
         await p.fetchLatestRun();
-        final expected =
-            'Basic ${base64Encode(utf8.encode('admin:abc123'))}';
+        final expected = 'Basic ${base64Encode(utf8.encode('admin:abc123'))}';
         expect(captured!.headers['Authorization'], expected);
       });
 

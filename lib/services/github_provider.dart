@@ -32,8 +32,7 @@ class GitHubProvider implements CiProvider {
 
   @override
   Future<CiRun> fetchLatestRun() async {
-    final url =
-        'https://api.github.com/repos/$owner/$repo'
+    final url = 'https://api.github.com/repos/$owner/$repo'
         '/actions/workflows/$workflow/runs?per_page=1';
 
     final headers = <String, String>{
@@ -45,7 +44,9 @@ class GitHubProvider implements CiProvider {
     }
 
     dev.log('[github] GET $url', name: 'ci');
-    dev.log('[github] auth: ${token != null && token!.isNotEmpty ? "present" : "none"}', name: 'ci');
+    dev.log(
+        '[github] auth: ${token != null && token!.isNotEmpty ? "present" : "none"}',
+        name: 'ci');
 
     try {
       final response = await _client

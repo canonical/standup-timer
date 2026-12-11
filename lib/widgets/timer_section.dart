@@ -55,7 +55,8 @@ class _TimerSectionState extends State<TimerSection> {
   @override
   void initState() {
     super.initState();
-    _confettiController = ConfettiController(duration: const Duration(seconds: 3));
+    _confettiController =
+        ConfettiController(duration: const Duration(seconds: 3));
   }
 
   @override
@@ -101,15 +102,20 @@ class _TimerSectionState extends State<TimerSection> {
     final theme = Theme.of(context);
     final cardBg = theme.colorScheme.surface;
     final borderColor = theme.colorScheme.outline;
-    
+
     final screenWidth = MediaQuery.sizeOf(context).width;
     final isNarrow = screenWidth < 800;
-    
+
     // Show XKCD comic when no participants, timer hasn't started, or all speakers are done
-    final timerInInitialState = !widget.hasElapsedTime && !widget.isRunning && widget.currentPersonIndex == 0;
-    final showComic = widget.people.isEmpty || 
+    final timerInInitialState = !widget.hasElapsedTime &&
+        !widget.isRunning &&
+        widget.currentPersonIndex == 0;
+    final showComic = widget.people.isEmpty ||
         timerInInitialState ||
-        (widget.people.isNotEmpty && widget.currentPersonIndex >= widget.people.length && !widget.isRunning && !_showCelebration);
+        (widget.people.isNotEmpty &&
+            widget.currentPersonIndex >= widget.people.length &&
+            !widget.isRunning &&
+            !_showCelebration);
 
     return Stack(
       children: [
@@ -142,10 +148,13 @@ class _TimerSectionState extends State<TimerSection> {
                       : showComic
                           ? (_preStartView == _PreStartView.comic
                               ? ComicScreen(
-                                  onNext: () => setState(() => _preStartView = _PreStartView.dashboard),
+                                  onNext: () => setState(() =>
+                                      _preStartView = _PreStartView.dashboard),
                                 )
                               : DashboardScreen(
-                                  onStartStandup: widget.people.isNotEmpty ? widget.onToggleTimer : null,
+                                  onStartStandup: widget.people.isNotEmpty
+                                      ? widget.onToggleTimer
+                                      : null,
                                   isDisabled: widget.people.isEmpty,
                                 ))
                           : Column(
@@ -154,7 +163,8 @@ class _TimerSectionState extends State<TimerSection> {
                                   flex: 3,
                                   child: Center(
                                     child: CircularTimer(
-                                      key: ValueKey('circular_timer_${widget.currentPersonIndex}${widget.duration}'),
+                                      key: ValueKey(
+                                          'circular_timer_${widget.currentPersonIndex}${widget.duration}'),
                                       controller: widget.controller,
                                       duration: widget.duration,
                                       hasElapsedTime: widget.hasElapsedTime,
@@ -211,5 +221,4 @@ class _TimerSectionState extends State<TimerSection> {
       ],
     );
   }
-
 }

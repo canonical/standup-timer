@@ -13,22 +13,48 @@ pre-commit := if which('prek') { which('prek') } else { which('pre-commit') }
 
 [doc('Install pre-commit hooks.')]
 install-hooks:
-    {{ pre-commit }} install --overwrite
+    @{{ pre-commit }} install --overwrite
 
 alias prek := pre-commit
 
 [doc('Run pre-commit hooks.')]
 [positional-arguments]
 pre-commit *args:
-    {{ pre-commit }} run "$@"
+    @{{ pre-commit }} run "$@"
 
 [confirm('Install dependencies?')]
 [doc('Install project dependencies.')]
 setup:
     sudo apt-get update
-    sudo apt-get install -y libgtk-3-dev
+    sudo apt-get install -y clang cmake ninja-build libgtk-3-dev libstdc++-12-dev
     sudo snap install --classic flutter
 
 [doc('Run unit tests.')]
-test:
-    flutter test --coverage
+[positional-arguments]
+test *args="--coverage":
+    @flutter test "$@"
+
+[doc('Run build command.')]
+[positional-arguments]
+build *args="linux":
+    @flutter build "$@"
+
+[doc('Clean the build artifacts.')]
+clean:
+    @flutter clean
+
+[doc('Run the application.')]
+[positional-arguments]
+run *args:
+    @flutter run "$@"
+
+[doc('Analyze the code.')]
+analyze: (pre-commit ["--all-files", "flutter-analyze"])
+
+[doc('Format the code.')]
+format: (pre-commit ["--all-files", "dart-format"])
+
+[doc('Package snap.')]
+[positional-arguments]
+snap *args:
+    @snapcraft pack "$@"

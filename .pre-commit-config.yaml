@@ -1,10 +1,30 @@
 repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-json
+      - id: check-shebang-scripts-are-executable
+      - id: check-toml
+      - id: check-symlinks
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: fix-byte-order-marker
+      - id: pretty-format-json
+      - id: trailing-whitespace
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
     rev: v1.33.1
     hooks:
       - id: zizmor
   - repo: local
     hooks:
+      - id: just-fmt
+        name: format justfile
+        entry: just --fmt
+        language: rust
+        files: ^justfile$
+        pass_filenames: false
+        additional_dependencies:
+          - just
       - id: flutter-lock
         name: check lockfile
         entry: flutter pub get --enforce-lockfile
@@ -17,3 +37,9 @@ repos:
         language: system
         types: [dart]
         pass_filenames: false
+      - id: dart-format
+        name: dart format
+        entry: dart format
+        args: [--set-exit-if-changed]
+        language: system
+        types: [dart]
