@@ -1,0 +1,20 @@
+name: standup-timer
+base: ubuntu@26.04
+sdks:
+  - name: flutter
+  - name: just
+  - name: prek
+  - name: opencode
+    channel: 2/stable
+connections:
+  # workshop connect standup-timer/flutter:desktop
+  - plug: flutter:desktop
+    slot: system:desktop
+actions:
+  pre-commit: just pre-commit "$@"
+  build: just build "$@"
+  clean: just clean
+  test: just test "$@"
+  run: just run "$@"
+  analyze: just analyze
+  format: just format
