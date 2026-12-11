@@ -467,6 +467,37 @@ void main() {
       expect(find.text('Alice'), findsOneWidget);
     });
 
+    testWidgets(
+        'keeps the countdown when people before the speaker change, '
+        'restarts it when the speaker changes', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1200, 800));
+      final controller = CountDownController();
+      Widget build(List<String> people, int index) => _wrap(TimerSection(
+            controller: controller,
+            duration: 120,
+            isRunning: true,
+            currentPersonIndex: index,
+            people: people,
+            hasElapsedTime: true,
+            onToggleTimer: () {},
+            onResetTimer: () {},
+            onPreviousPerson: () {},
+            onNextPerson: () {},
+            onPersonSelected: (_) {},
+            onTimerComplete: () {},
+          ));
+
+      await tester.pumpWidget(build(['Alice', 'Carol'], 1));
+      final timerState = tester.state(find.byType(CircularTimer));
+
+      // Bob is back in the meeting, so Carol moves from position 1 to 2
+      await tester.pumpWidget(build(['Alice', 'Bob', 'Carol'], 2));
+      expect(tester.state(find.byType(CircularTimer)), same(timerState));
+
+      await tester.pumpWidget(build(['Alice', 'Bob', 'Carol'], 1));
+      expect(tester.state(find.byType(CircularTimer)), isNot(same(timerState)));
+    });
+
     testWidgets('TimerSection builds without errors with no participants',
         (tester) async {
       await tester.binding.setSurfaceSize(const Size(1200, 800));

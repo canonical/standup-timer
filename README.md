@@ -10,6 +10,9 @@ stand-up or daily-scrum meetings.
 
 - Add team members – Add team members one-by-one or from your clipboard.
 - Select speakers – Click a name to include/exclude it.
+- Mark absent – Right-click a name to mark someone as not in the meeting. They
+  get a red tint and are skipped in the rotation. Right-click again to bring
+  them back.
 - Check "Expected time" – Shows total minutes based on your selection.
 - Start – The first speaker's timer begins.
 - Stop/Resume – Pause if needed.
