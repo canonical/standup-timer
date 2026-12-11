@@ -18,14 +18,10 @@ stand-up or daily-scrum meetings.
 
 The countdown uses Ubuntu typography in both light and dark themes.
 
-![Dark theme screenshot](./screenshot-dark.png)
-
-<details>
-<summary>View light theme</summary>
-
-![Light theme screenshot](./screenshot.png)
-
-</details>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./screenshot-dark.png">
+  <img alt="Stand-Up Timer screenshot" src="./screenshot.png">
+</picture>
 
 ## Installation
 
