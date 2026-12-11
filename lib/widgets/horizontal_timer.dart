@@ -56,11 +56,10 @@ class _HorizontalTimerState extends ConsumerState<HorizontalTimer> {
               ringColor: Colors.transparent,
               fillColor: Colors.transparent,
               strokeWidth: 0,
-              textStyle: TextStyle(
+              textStyle: theme.textTheme.displayLarge?.copyWith(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
                 color: theme.colorScheme.onSurface,
-                fontFamily: 'monospace',
               ),
               isReverse: true,
               isReverseAnimation: true,
