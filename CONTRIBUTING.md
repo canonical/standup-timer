@@ -52,15 +52,8 @@ Then you can launch the workshop and do your work within the container:
 
 ```shell
 workshop launch
-
 # Connect the desktop interface to run standup-timer from within the workshop
 workshop connect standup-timer/flutter:desktop
-
-# Run commands within the workshop
-workshop exec -- just run
-
-# Run an interactive terminal session within the workshop
-workshop shell
 ```
 
 > [!TIP]
