@@ -28,7 +28,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Scan
-        uses: canonical/reposcan@760e06d3db4a95bba2697fd586aa815975682428 # v0.2.1
+        uses: canonical/reposcan@300281a217626fbad51bdfac7d1d6f437a9059fc # v0.2.0
         with:
           sbom: ${{ github.event_name != 'pull_request' }}
           pr-comment: ${{ github.event_name == 'pull_request' }}
