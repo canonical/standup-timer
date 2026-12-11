@@ -55,7 +55,7 @@ jobs:
       - name: Run checks
         run: |
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then
-            workshop run pre-commit run --all-files
+            workshop run -- pre-commit run --all-files
           else
             workshop run --env=GITHUB_TOKEN --env=PRE_COMMIT_FROM_REF --env=PRE_COMMIT_TO_REF \
               -- pre-commit --from-ref "$PRE_COMMIT_FROM_REF" --to-ref "$PRE_COMMIT_TO_REF"
@@ -78,7 +78,7 @@ jobs:
           cache: |
             flutter:pub-cache
       - name: Test
-        run: workshop run test
+        run: workshop run -- test
       - name: Upload coverage
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
