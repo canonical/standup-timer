@@ -18,9 +18,14 @@ stand-up or daily-scrum meetings.
 
 The countdown uses Ubuntu typography in both light and dark themes.
 
+![Dark theme screenshot](./screenshot-dark.png)
+
+<details>
+<summary>View light theme</summary>
+
 ![Light theme screenshot](./screenshot.png)
 
-[Dark theme screenshot](./screenshot-dark.png)
+</details>
 
 ## Installation
 
