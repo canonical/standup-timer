@@ -60,15 +60,15 @@ void main() {
       });
 
       test('parses complex multiline email list with irregular whitespace', () {
-        const input = '''Adam Malinowski <adam.malinowski@canonical.com>, Szu
+        const input = '''Adam Malinowski <adam.malinowski@example.com>, Szu
   Liang
     Ho
 
-          <dio.he@canonical.com>, Douglas Chiang <douglas.chiang@canonical.com>, Fernando Bravo Hernández <fernando.bravo.hernandez@canonical.com>, Gennadii
+          <dio.he@example.com>, Douglas Chiang <douglas.chiang@example.com>, Fernando Bravo Hernández <fernando.bravo.hernandez@example.com>, Gennadii
   Tuzov
-          <gennadii.tuzov@canonical.com>, George Boukeas <george.boukeas@canonical.com>, Kevin Yeh <kevin.yeh@canonical.com>, Massimiliano Girardi
-          <massimiliano.girardi@canonical.com>, Mengmeng Tang <meng.tang@canonical.com>, Nadzeya Hutsko <nadzeya.hutsko@canonical.com>, Nancy Chen
-          <nancy.chen@canonical.com>, Omar Abou Selo <omar.selo@canonical.com>, Paolo Gentili <paolo.gentili@canonical.com>, Pierre Equoy <pierre.equoy@canonical.com>''';
+          <gennadii.tuzov@example.com>, George Boukeas <george.boukeas@example.com>, Kevin Yeh <kevin.yeh@example.com>, Massimiliano Girardi
+          <massimiliano.girardi@example.com>, Mengmeng Tang <meng.tang@example.com>, Nadzeya Hutsko <nadzeya.hutsko@example.com>, Nancy Chen
+          <nancy.chen@example.com>, Omar Abou Selo <omar.selo@example.com>, Paolo Gentili <paolo.gentili@example.com>, Pierre Equoy <pierre.equoy@example.com>''';
 
         final result = ParticipantService.parseParticipantList(input);
         final expected = [
