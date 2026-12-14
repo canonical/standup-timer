@@ -28,7 +28,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Scan
-        uses: canonical/reposcan@760e06d3db4a95bba2697fd586aa815975682428 # v0.2.1
+        uses: canonical/reposcan@300281a217626fbad51bdfac7d1d6f437a9059fc # v0.2.0
         with:
           sbom: ${{ github.event_name != 'pull_request' }}
           pr-comment: ${{ github.event_name == 'pull_request' }}
@@ -46,20 +46,19 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Install prek
-        uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
+      - name: Launch Workshop
+        uses: canonical/launch-workshop@b9e184e38f49808ced78e25de19483fe02484c46 # v1.0.1
         with:
-          install-only: true
-      - name: Install just
-        run: sudo snap install --classic just
-      - name: Set up environment
-        run: just --yes setup
+          cache: |
+            flutter:pub-cache
+            prek:cache
       - name: Run checks
         run: |
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then
-            just prek --all-files
+            workshop run -- pre-commit run --all-files
           else
-            just prek --from-ref "$PRE_COMMIT_FROM_REF" --to-ref "$PRE_COMMIT_TO_REF"
+            workshop run --env=GITHUB_TOKEN --env=PRE_COMMIT_FROM_REF --env=PRE_COMMIT_TO_REF \
+              -- pre-commit --from-ref "$PRE_COMMIT_FROM_REF" --to-ref "$PRE_COMMIT_TO_REF"
           fi
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -73,12 +72,13 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install just
-        run: sudo snap install --classic just
-      - name: Set up environment
-        run: just --yes setup
+      - name: Launch Workshop
+        uses: canonical/launch-workshop@b9e184e38f49808ced78e25de19483fe02484c46 # v1.0.1
+        with:
+          cache: |
+            flutter:pub-cache
       - name: Test
-        run: just test
+        run: workshop run -- test
       - name: Upload coverage
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:

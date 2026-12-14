@@ -1,6 +1,3 @@
-set unstable
-set lists
-
 [doc('Describe usage and list the available recipes.')]
 help:
     @echo '{{ BOLD }}Canonical Stand-Up Timer Project{{ NORMAL }}'
@@ -9,7 +6,7 @@ help:
     @echo
     @echo 'To see specific usage of a recipe, run {{ CYAN }}just --usage <recipe>{{ NORMAL }}.'
 
-pre-commit := if which('prek') { which('prek') } else { which('pre-commit') }
+pre-commit := `command -v prek || echo pre-commit`
 
 [doc('Install pre-commit hooks.')]
 install-hooks:
@@ -49,10 +46,10 @@ run *args:
     @flutter run "$@"
 
 [doc('Analyze the code.')]
-analyze: (pre-commit ["--all-files", "flutter-analyze"])
+analyze: (pre-commit "--all-files" "flutter-analyze")
 
 [doc('Format the code.')]
-format: (pre-commit ["--all-files", "dart-format"])
+format: (pre-commit "--all-files" "dart-format")
 
 [doc('Package snap.')]
 [positional-arguments]

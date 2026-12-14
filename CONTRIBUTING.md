@@ -39,6 +39,26 @@ To run all pre-commit hooks, run the following just recipe:
 just pre-commit --all-files
 ```
 
+### Workshop
+
+This project includes a [Workshop] definition to set up a consistent, containerized development environment. Install the `workshop` snap:
+
+```shell
+# Requires lxd>=6.10 (channel latest/stable or 6/stable)
+sudo snap install --classic workshop
+```
+
+Then you can launch the workshop and do your work within the container:
+
+```shell
+workshop launch
+# Connect the desktop interface to run standup-timer from within the workshop
+workshop connect standup-timer/flutter:desktop
+```
+
+> [!TIP]
+> If you use VS Code, you can easily integrate Workshop into your workflow with the [Workshop VS Code extension].
+
 ## Test
 
 ### Lint
@@ -114,3 +134,5 @@ To contribute to Stand-Up Timer you must sign the [Canonical CLA] (Contributor L
 [pull request template]: .github/pull_request_template.md
 [sign commits]: https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits
 [snapcraft]: https://github.com/canonical/snapcraft
+[workshop]: https://github.com/canonical/workshop
+[workshop vs code extension]: https://github.com/canonical/vscode-workshop

@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "canonical.workshop",
+    "dart-code.flutter",
+    "editorconfig.editorconfig",
+    "nefrob.vscode-just-syntax",
+    "zizmor.zizmor-vscode"
+  ]
+}
