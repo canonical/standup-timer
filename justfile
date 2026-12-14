@@ -31,6 +31,11 @@ setup:
 test *args="--coverage":
     @flutter test "$@"
 
+[doc('Run integration tests.')]
+[positional-arguments]
+integration *args:
+    @flutter test integration_test "$@"
+
 [doc('Run build command.')]
 [positional-arguments]
 build *args="linux":

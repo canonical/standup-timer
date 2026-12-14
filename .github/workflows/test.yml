@@ -55,7 +55,7 @@ jobs:
       - name: Run checks
         run: |
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then
-            workshop run -- pre-commit run --all-files
+            workshop run -- pre-commit --all-files
           else
             workshop run --env=GITHUB_TOKEN --env=PRE_COMMIT_FROM_REF --env=PRE_COMMIT_TO_REF \
               -- pre-commit --from-ref "$PRE_COMMIT_FROM_REF" --to-ref "$PRE_COMMIT_TO_REF"
@@ -84,3 +84,40 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: coverage/lcov.info
+  integration:
+    name: Integration
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y xvfb libglu1-mesa gsettings-desktop-schemas
+      - name: Prepare environment
+        run: |
+          export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$UID/bus"
+          export XDG_RUNTIME_DIR="/run/user/$UID"
+          export DISPLAY=:99
+          gsettings set org.gnome.desktop.interface gtk-theme 'Yaru'
+
+          Xvfb :99 -ac -screen 0 1920x1080x24 &
+          for _ in $(seq 1 50); do
+            test -S /tmp/.X11-unix/X99 && break
+            sleep 1
+          done
+          test -S /tmp/.X11-unix/X99
+          systemctl --user set-environment DISPLAY="$DISPLAY" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR"
+
+          echo "DBUS_SESSION_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS" >> "$GITHUB_ENV"
+          echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          echo "DISPLAY=$DISPLAY" >> "$GITHUB_ENV"
+      - name: Launch Workshop
+        uses: canonical/launch-workshop@b9e184e38f49808ced78e25de19483fe02484c46 # v1.0.1
+        with:
+          cache: |
+            flutter:pub-cache
+      - name: Connect desktop interface
+        run: workshop connect standup-timer/flutter:desktop
+      - name: Test
+        run: workshop run -- integration
