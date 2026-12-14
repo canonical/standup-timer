@@ -1,5 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:clipboard/clipboard.dart';
+import 'package:flutter/services.dart';
 
 class ParticipantService {
   static const String _participantsKey = 'participants';
@@ -16,8 +16,8 @@ class ParticipantService {
 
   static Future<String> getClipboardContent() async {
     try {
-      return await FlutterClipboard.paste();
-    } catch (e) {
+      return (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
+    } catch (_) {
       return '';
     }
   }

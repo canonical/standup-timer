@@ -1,6 +1,7 @@
 name: standup-timer
 base: ubuntu@26.04
 sdks:
+  - name: project-integration-tools
   - name: flutter
   - name: just
   - name: prek
@@ -15,6 +16,7 @@ actions:
   build: just build "$@"
   clean: just clean
   test: just test "$@"
+  integration: just integration "$@"
   run: just run "$@"
   analyze: just analyze
   format: just format
