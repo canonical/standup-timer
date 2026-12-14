@@ -1,8 +1,56 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:standup/services/participant_service.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('ParticipantService', () {
+    group('clipboard', () {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      String? clipboardText;
+      bool readFails = false;
+
+      setUp(() {
+        clipboardText = null;
+        readFails = false;
+        messenger.setMockMethodCallHandler(SystemChannels.platform,
+            (call) async {
+          expect(call.method, 'Clipboard.getData');
+          expect(call.arguments, Clipboard.kTextPlain);
+          if (readFails) {
+            throw PlatformException(code: 'clipboard-unavailable');
+          }
+          return clipboardText == null ? null : {'text': clipboardText};
+        });
+      });
+
+      tearDown(() {
+        messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+      });
+
+      test('reads plain text from the platform clipboard', () async {
+        clipboardText = 'Alice <alice@example.com>';
+        expect(await ParticipantService.getClipboardContent(), clipboardText);
+        expect(await ParticipantService.hasValidClipboardContent(), isTrue);
+      });
+
+      test('rejects clipboard text without participant addresses', () async {
+        clipboardText = 'No email addresses here';
+        expect(await ParticipantService.hasValidClipboardContent(), isFalse);
+      });
+
+      test('handles empty and unavailable clipboards', () async {
+        expect(await ParticipantService.getClipboardContent(), isEmpty);
+        expect(await ParticipantService.hasValidClipboardContent(), isFalse);
+
+        readFails = true;
+        expect(await ParticipantService.getClipboardContent(), isEmpty);
+        expect(await ParticipantService.hasValidClipboardContent(), isFalse);
+      });
+    });
+
     group('parseParticipantList', () {
       test('parses single line email list correctly', () {
         const input =
