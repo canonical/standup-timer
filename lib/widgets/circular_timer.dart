@@ -85,11 +85,10 @@ class _CircularTimerState extends ConsumerState<CircularTimer> {
             fillColor: theme.colorScheme.primary,
             strokeWidth: 8.0,
             strokeCap: StrokeCap.round,
-            textStyle: TextStyle(
+            textStyle: theme.textTheme.displayLarge?.copyWith(
               fontSize: fontSize,
               fontWeight: FontWeight.bold,
               color: textColor,
-              fontFamily: 'monospace',
             ),
             textFormat: CountdownTextFormat.MM_SS,
             isReverse: true,
