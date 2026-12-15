@@ -17,7 +17,7 @@ description: |
 source-code: https://github.com/canonical/standup-timer
 issues: https://github.com/canonical/standup-timer/issues
 
-base: core24
+base: core26
 grade: stable
 confinement: strict
 compression: lzo
