@@ -110,45 +110,32 @@ class _ComicScreenState extends State<ComicScreen> {
                   maxWidth: MediaQuery.sizeOf(context).width * 0.95,
                   maxHeight: MediaQuery.sizeOf(context).height * 0.95,
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Image with zoom capability
-                    Expanded(
-                      child: InteractiveViewer(
-                        minScale: 0.5,
-                        maxScale: 4.0,
-                        child: Image.network(
-                          comic.img,
-                          fit: BoxFit.contain,
-                          loadingBuilder: (context, child, progress) {
-                            if (progress == null) return child;
-                            return const Center(
-                                child: CircularProgressIndicator());
-                          },
-                          errorBuilder: (context, error, stackTrace) {
-                            return const Center(
-                                child: Text('Failed to load image',
-                                    style: TextStyle(color: Colors.white)));
-                          },
+                child: LayoutBuilder(
+                  builder: (context, constraints) => Column(
+                    children: [
+                      Expanded(child: _ExpandedComicImage(comic: comic)),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: constraints.maxHeight / 3,
+                        ),
+                        child: ColoredBox(
+                          color: Colors.black87,
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.all(16),
+                            child: Text(
+                              comic.alt,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 14,
+                                fontStyle: FontStyle.italic,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                    // Caption
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      color: Colors.black87,
-                      child: Text(
-                        comic.alt,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontStyle: FontStyle.italic,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               // Close button
@@ -157,6 +144,7 @@ class _ComicScreenState extends State<ComicScreen> {
                 right: 0,
                 child: IconButton(
                   icon: const Icon(Icons.close, color: Colors.white, size: 30),
+                  tooltip: 'Close',
                   onPressed: () => Navigator.of(context).pop(),
                   style: IconButton.styleFrom(
                     backgroundColor: Colors.black54,
@@ -203,8 +191,6 @@ class _ComicScreenState extends State<ComicScreen> {
                       Expanded(
                         child: Container(
                           width: constraints.maxWidth,
-                          height: constraints.maxHeight -
-                              (widget.onNext != null ? 180 : 120),
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: GestureDetector(
                             onTap: () => _showImageModal(context, comic),
@@ -214,8 +200,6 @@ class _ComicScreenState extends State<ComicScreen> {
                                 comic.img,
                                 fit: BoxFit.contain,
                                 width: constraints.maxWidth - 32,
-                                height: constraints.maxHeight -
-                                    (widget.onNext != null ? 180 : 120),
                                 loadingBuilder: (context, child, progress) {
                                   if (progress == null) return child;
                                   return const Center(
@@ -230,14 +214,21 @@ class _ComicScreenState extends State<ComicScreen> {
                           ),
                         ),
                       ),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(16),
-                        child: Text(
-                          comic.alt,
-                          style: const TextStyle(
-                              fontSize: 14, fontStyle: FontStyle.italic),
-                          textAlign: TextAlign.center,
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: constraints.maxHeight / 3,
+                        ),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.all(16),
+                            child: Text(
+                              comic.alt,
+                              style: const TextStyle(
+                                  fontSize: 14, fontStyle: FontStyle.italic),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
                         ),
                       ),
                       if (widget.onNext != null) ...[
@@ -315,5 +306,167 @@ class _ComicScreenState extends State<ComicScreen> {
         }
       },
     );
+  }
+}
+
+class _ExpandedComicImage extends StatefulWidget {
+  const _ExpandedComicImage({required this.comic});
+
+  final Comic comic;
+
+  @override
+  State<_ExpandedComicImage> createState() => _ExpandedComicImageState();
+}
+
+class _ExpandedComicImageState extends State<_ExpandedComicImage> {
+  late final ImageStream _stream;
+  late final ImageStreamListener _listener;
+  ImageInfo? _image;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Reuse the preview's NetworkImage cache entry and its decoded dimensions.
+    _stream = NetworkImage(widget.comic.img).resolve(ImageConfiguration.empty);
+    _listener = ImageStreamListener(
+      (image, _) => setState(() {
+        _image?.dispose();
+        _image = image;
+        _failed = false;
+      }),
+      onError: (_, __) => setState(() => _failed = true),
+    );
+    _stream.addListener(_listener);
+  }
+
+  @override
+  void dispose() {
+    _stream.removeListener(_listener);
+    _image?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_failed) {
+      return const Center(
+        child:
+            Text('Failed to load image', style: TextStyle(color: Colors.white)),
+      );
+    }
+
+    final image = _image;
+    if (image == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    final original =
+        Size(image.image.width.toDouble(), image.image.height.toDouble());
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final viewport = constraints.biggest;
+        if (viewport.isEmpty) return const SizedBox.shrink();
+
+        final fitted =
+            applyBoxFit(BoxFit.contain, original, viewport).destination;
+        // Retain the existing zoom range and allow at least one logical pixel
+        // per source pixel when an oversized comic starts heavily downscaled.
+        final maxScale = max(4.0, original.longestSide / fitted.longestSide);
+        return _ComicViewport(
+          // Refit when the geometry controlling zoom and panning changes.
+          key: ValueKey((viewport, original)),
+          viewport: viewport,
+          imageRect: Alignment.center.inscribe(fitted, Offset.zero & viewport),
+          maxScale: maxScale,
+          child: Semantics(
+            image: true,
+            label: widget.comic.title,
+            child: RawImage(
+              image: image.image,
+              width: viewport.width,
+              height: viewport.height,
+              fit: BoxFit.contain,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ComicViewport extends StatefulWidget {
+  const _ComicViewport({
+    super.key,
+    required this.viewport,
+    required this.imageRect,
+    required this.maxScale,
+    required this.child,
+  });
+
+  final Size viewport;
+  final Rect imageRect;
+  final double maxScale;
+  final Widget child;
+
+  @override
+  State<_ComicViewport> createState() => _ComicViewportState();
+}
+
+class _ComicViewportState extends State<_ComicViewport> {
+  late final _ComicTransformation _transform =
+      _ComicTransformation(widget.viewport, widget.imageRect);
+
+  @override
+  void dispose() {
+    _transform.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      excludeFromSemantics: true,
+      onTapUp: (details) {
+        if (!widget.imageRect
+            .contains(_transform.toScene(details.localPosition))) {
+          Navigator.of(context).pop();
+        }
+      },
+      child: InteractiveViewer(
+        transformationController: _transform,
+        minScale: 1,
+        maxScale: widget.maxScale,
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+class _ComicTransformation extends TransformationController {
+  _ComicTransformation(this.viewport, this.imageRect);
+
+  final Size viewport;
+  final Rect imageRect;
+
+  @override
+  set value(Matrix4 matrix) {
+    // InteractiveViewer bounds the whole canvas. Also bound the painted comic
+    // so dragging into the surrounding letterbox cannot hide it.
+    final scale = matrix.getMaxScaleOnAxis();
+    final translation = matrix.getTranslation();
+    final x = _bound(
+        translation.x, imageRect.left, imageRect.right, viewport.width, scale);
+    final y = _bound(
+        translation.y, imageRect.top, imageRect.bottom, viewport.height, scale);
+    super.value = matrix.clone()..setTranslationRaw(x, y, 0);
+  }
+
+  double _bound(
+      double offset, double start, double end, double extent, double scale) {
+    final minimum = extent - end * scale;
+    final maximum = -start * scale;
+    if (minimum > maximum) return (minimum + maximum) / 2;
+    return offset.clamp(minimum, maximum);
   }
 }
